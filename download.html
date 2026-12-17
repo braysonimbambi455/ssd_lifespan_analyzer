@@ -10,6 +10,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
+            --bg: #f8fafc;
+            --bg-elevated: #ffffff;
+            --card: #ffffff;
+            --card-hover: #f1f5f9;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --accent: #4f46e5;
+            --accent-light: #6366f1;
+            --accent-glow: rgba(79, 70, 229, 0.3);
+            --success: #16a34a;
+            --success-glow: rgba(22, 163, 74, 0.2);
+            --warning: #d97706;
+            --danger: #dc2626;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 20px 60px -20px rgba(15,23,42,0.1);
+            --transition: 0.2s ease;
+        }
+        [data-theme="dark"] {
             --bg: #0a0f1a;
             --bg-elevated: #111827;
             --card: #181f2e;
@@ -24,10 +44,7 @@
             --success-glow: rgba(34, 197, 94, 0.3);
             --warning: #f59e0b;
             --danger: #ef4444;
-            --radius: 16px;
-            --radius-sm: 10px;
             --shadow: 0 20px 60px -20px rgba(0,0,0,0.5);
-            --transition: 0.2s ease;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -36,30 +53,52 @@
             color: var(--text);
             line-height: 1.6;
             min-height: 100vh;
+            transition: background var(--transition), color var(--transition);
         }
         .bg-pattern {
             position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(79,70,229,0.08) 0%, transparent 50%);
+            opacity: 1;
+            transition: opacity var(--transition);
+        }
+        [data-theme="dark"] .bg-pattern {
             background: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99,102,241,0.15) 0%, transparent 50%);
         }
         .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-        header { padding: 20px 0; position: sticky; top: 0; background: rgba(10,15,26,0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
-        .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
-        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), #a855f7); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
-        .nav-links { display: flex; gap: 6px; list-style: none; }
-        .nav-links a { padding: 10px 16px; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.85rem; transition: var(--transition); }
-        .nav-links a:hover, .nav-links a.active { background: var(--card); color: var(--text); }
-        .nav-cta { padding: 10px 20px; background: linear-gradient(135deg, var(--accent), #8b5cf6); color: white; border: none; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        header { padding: 12px 0; position: sticky; top: 0; background: rgba(248,250,252,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); z-index: 100; transition: background var(--transition), border-color var(--transition); }
+        [data-theme="dark"] header { background: rgba(10,15,26,0.85); }
+        .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 68px; }
+        .logo { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 1.5rem; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+        .logo-icon { width: 68px; height: 68px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 20px rgba(79,70,229,0.2); transition: transform var(--transition), box-shadow var(--transition); }
+        .logo-icon:hover { transform: scale(1.05); box-shadow: 0 8px 28px rgba(79,70,229,0.3); }
+        .nav-center { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: center; }
+        .nav-links { display: flex; gap: 4px; list-style: none; background: var(--card); padding: 6px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+        .nav-links a { padding: 10px 22px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.85rem; transition: var(--transition); position: relative; font-family: 'Inter', system-ui, sans-serif; }
+        .nav-links a::after { content: ""; position: absolute; bottom: 8px; left: 50%; width: 0; height: 2px; background: var(--accent); transition: var(--transition); transform: translateX(-50%); }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--bg); }
+        .nav-links a.active::after, .nav-links a:hover::after { width: 70%; }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .theme-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); color: var(--text-muted); box-shadow: var(--shadow-sm); }
+        .theme-toggle:hover { background: var(--bg); border-color: var(--accent); color: var(--accent); transform: scale(1.05); }
+        .theme-toggle svg { width: 22px; height: 22px; transition: transform var(--transition); }
+        .theme-toggle:hover svg { transform: rotate(15deg); }
+        .nav-cta { padding: 12px 24px; background: linear-gradient(135deg, var(--accent), #7c3aed); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px var(--accent-glow); font-family: 'Inter', system-ui, sans-serif; }
         .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--accent-glow); }
+        @media (max-width: 768px) {
+            .nav-center { display: none; }
+            .logo { font-size: 1.25rem; }
+            .logo-icon { width: 52px; height: 52px; }
+            .nav { height: 60px; }
+        }
         main { padding: 48px 0 80px; }
         .page-header { text-align: center; max-width: 640px; margin: 0 auto 48px; }
         .page-header h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px; }
         .page-header p { color: var(--text-muted); font-size: 1.05rem; }
-        .download-hero { background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.1)); border: 1px solid rgba(99,102,241,0.3); border-radius: var(--radius); padding: 48px; text-align: center; margin-bottom: 48px; }
+        .download-hero { background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(124,58,237,0.05)); border: 1px solid rgba(79,70,229,0.2); border-radius: var(--radius); padding: 48px; text-align: center; margin-bottom: 48px; }
         .download-hero h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 12px; }
         .download-hero p { color: var(--text-muted); margin-bottom: 28px; max-width: 520px; margin-left: auto; margin-right: auto; }
-        .btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 32px; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem; text-decoration: none; transition: var(--transition); border: none; cursor: pointer; }
-        .btn-primary { background: linear-gradient(135deg, var(--accent), #8b5cf6); color: white; box-shadow: 0 4px 20px var(--accent-glow); }
+        .btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 32px; border-radius: 12px; font-weight: 600; font-size: 1rem; text-decoration: none; transition: var(--transition); border: none; cursor: pointer; font-family: 'Inter', system-ui, sans-serif; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), #7c3aed); color: white; box-shadow: 0 4px 20px var(--accent-glow); }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
         .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
         .btn-secondary:hover { background: var(--card-hover); border-color: var(--accent); }
@@ -69,9 +108,9 @@
         .file-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow); }
         .file-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
         .file-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
-        .file-icon.python { background: linear-gradient(135deg, rgba(55,118,171,0.3), rgba(37,99,235,0.2)); }
-        .file-icon.batch { background: linear-gradient(135deg, rgba(0,120,212,0.3), rgba(0,90,156,0.2)); }
-        .file-icon.powershell { background: linear-gradient(135deg, rgba(1,119,186,0.3), rgba(0,89,140,0.2)); }
+        .file-icon.python { background: linear-gradient(135deg, rgba(55,118,171,0.2), rgba(37,99,235,0.1)); }
+        .file-icon.batch { background: linear-gradient(135deg, rgba(0,120,212,0.2), rgba(0,90,156,0.1)); }
+        .file-icon.powershell { background: linear-gradient(135deg, rgba(1,119,186,0.2), rgba(0,89,140,0.1)); }
         .file-info h3 { font-size: 1rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: var(--accent-light); }
         .file-info p { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
         .file-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; flex: 1; }
@@ -83,7 +122,7 @@
         .download-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
         .option-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; text-align: center; transition: var(--transition); }
         .option-card:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
-        .option-icon { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2)); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 20px; }
+        .option-icon { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(79,70,229,0.15), rgba(124,58,237,0.1)); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 20px; }
         .option-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
         .option-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
         .option-card .btn { width: 100%; justify-content: center; }
@@ -92,22 +131,22 @@
         .verify-section h2::before { content: ""; width: 4px; height: 28px; background: linear-gradient(180deg, var(--success), #4ade80); border-radius: 2px; }
         .verify-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
         .verify-item { text-align: center; }
-        .verify-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(34,197,94,0.1)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 16px; }
+        .verify-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, rgba(22,163,74,0.15), rgba(22,163,74,0.1)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 16px; }
         .verify-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
         .verify-item p { color: var(--text-muted); font-size: 0.85rem; }
         .cli-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
         .cli-section h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
         .cli-section h2::before { content: ""; width: 4px; height: 28px; background: linear-gradient(180deg, var(--warning), #fbbf24); border-radius: 2px; }
         .cli-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-        .cli-tab { padding: 8px 16px; background: transparent; border: none; color: var(--text-muted); font-weight: 500; cursor: pointer; border-radius: var(--radius-sm); transition: var(--transition); }
-        .cli-tab.active, .cli-tab:hover { background: var(--bg-elevated); color: var(--text); }
+        .cli-tab { padding: 8px 16px; background: transparent; border: none; color: var(--text-muted); font-weight: 500; cursor: pointer; border-radius: var(--radius-sm); transition: var(--transition); font-family: 'Inter', system-ui, sans-serif; }
+        .cli-tab.active, .cli-tab:hover { background: var(--bg); color: var(--text); }
         .cli-content { display: none; }
         .cli-content.active { display: block; }
         .cli-content pre { background: #0d1117; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 20px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.6; }
         .cli-content code { background: transparent; color: var(--text); }
-        .cli-content .comment { color: var(--text-muted); }
-        .cli-content .command { color: var(--accent-light); }
-        .cli-content .path { color: var(--success); }
+        .cli-content .comment { color: #6a9955; }
+        .cli-content .command { color: #c792ea; }
+        .cli-content .path { color: #c3e88d; }
         footer { padding: 40px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.85rem; }
         footer a { color: var(--accent-light); text-decoration: none; }
         @media (max-width: 640px) {
@@ -124,16 +163,24 @@
     <header>
         <nav class="nav">
             <a href="index.html" class="logo">
-                <span class="logo-icon">💾</span>
+                <img src="assets/logo.jpg" alt="SSD Lifespan Analyzer" class="logo-icon" />
                 SSD Lifespan Analyzer
             </a>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="calculator.html">Calculator</a></li>
-                <li><a href="guide.html">Guide</a></li>
-                <li><a href="download.html" class="active">Download</a></li>
-            </ul>
-            <a href="#download-options" class="nav-cta">Get It Free</a>
+            <div class="nav-center">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="calculator.html">Calculator</a></li>
+                    <li><a href="guide.html">Guide</a></li>
+                    <li><a href="download.html" class="active">Download</a></li>
+                </ul>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+                    <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+                <a href="#download-options" class="nav-cta">Get It Free</a>
+            </div>
         </nav>
     </header>
     <main>
@@ -352,18 +399,31 @@
 </div>
 
 <script>
-    const REPO_OWNER = "braysonimbambi455";
-    const REPO_NAME  = "ssd_lifespan_analyzer";
-    const BRANCH     = "main";
-
-    const REPO_FILES = [
-        { name: "ssd_analyzer.py", desc: "Main Python script - detects SSD, reads SMART data, calculates lifespan", icon: "🐍", size: "~8 KB", type: "script" },
-        { name: "install_and_run.bat", desc: "One-click installer (Windows) - Automatically installs dependencies and runs", icon: "⚙️", size: "~1 KB", type: "batch" },
-        { name: "run_ssd_analyzer.bat", desc: "Simple launcher for Windows - Just runs the Python script", icon: "🚀", size: "~0.5 KB", type: "batch" },
-        { name: "build_exe.bat", desc: "Create standalone EXE file - No Python installation needed after build", icon: "📦", size: "~1 KB", type: "batch" },
-        { name: "run_as_admin.ps1", desc: "PowerShell script - Runs with administrator rights", icon: "💙", size: "~0.5 KB", type: "powershell" },
-        { name: "README.md", desc: "Documentation - Quick start, features, requirements, usage", icon: "📖", size: "~1 KB", type: "markdown" }
-    ];
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const html = document.documentElement;
+    
+    function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+            sunIcon.style.display = 'block';
+            moonIcon.style.display = 'none';
+        } else {
+            sunIcon.style.display = 'none';
+            moonIcon.style.display = 'block';
+        }
+        localStorage.setItem('theme', theme);
+    }
+    
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    applyTheme(savedTheme);
+    
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = html.getAttribute('data-theme');
+        applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
 
     // CLI tabs
     document.querySelectorAll('.cli-tab').forEach(tab => {
@@ -411,6 +471,19 @@
             const JSZip = await loadJSZip();
             const zip = new JSZip();
 
+            const REPO_FILES = [
+                { name: "ssd_analyzer.py", desc: "Main Python script - detects SSD, reads SMART data, calculates lifespan", icon: "🐍", size: "~8 KB", type: "script" },
+                { name: "install_and_run.bat", desc: "One-click installer (Windows) - Automatically installs dependencies and runs", icon: "⚙️", size: "~1 KB", type: "batch" },
+                { name: "run_ssd_analyzer.bat", desc: "Simple launcher for Windows - Just runs the Python script", icon: "🚀", size: "~0.5 KB", type: "batch" },
+                { name: "build_exe.bat", desc: "Create standalone EXE file - No Python installation needed after build", icon: "📦", size: "~1 KB", type: "batch" },
+                { name: "run_as_admin.ps1", desc: "PowerShell script - Runs with administrator rights", icon: "💙", size: "~0.5 KB", type: "powershell" },
+                { name: "README.md", desc: "Documentation - Quick start, features, requirements, usage", icon: "📖", size: "~1 KB", type: "markdown" }
+            ];
+
+            const REPO_OWNER = "braysonimbambi455";
+            const REPO_NAME  = "ssd_lifespan_analyzer";
+            const BRANCH     = "main";
+
             const results = await Promise.allSettled(
                 REPO_FILES.map(async file => {
                     const url = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${file.name}`;
@@ -436,7 +509,7 @@
     }
 
     async function cloneWithGit() {
-        const command = `git clone https://github.com/${REPO_OWNER}/${REPO_NAME}.git`;
+        const command = `git clone https://github.com/braysonimbambi455/ssd_lifespan_analyzer.git`;
         try {
             await navigator.clipboard.writeText(command);
             alert('Git clone command copied to clipboard!');
