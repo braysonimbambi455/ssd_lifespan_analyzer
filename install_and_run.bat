@@ -56,8 +56,19 @@ pip install requests psutil >nul 2>&1
 echo [✓] Packages installed (requests, psutil)
 echo.
 
+REM Optional: Install smartmontools for SMART data auto-detection
+echo [3.5/4] Installing smartmontools (optional, for auto SMART reading)...
+choco install smartmontools -y >nul 2>&1 || winget install --id=smartmontools.smartmontools -e --accept-source-agreements --accept-package-agreements >nul 2>&1
+if errorlevel 1 (
+    echo [INFO] smartmontools not installed (chocolatey/winget not available or declined)
+    echo [INFO] Auto SMART reading will use Windows WMI instead (works for most SATA SSDs)
+) else (
+    echo [✓] smartmontools installed - full SMART auto-detection enabled
+)
+echo.
+
 REM Check if ssd_analyzer.py exists
-echo [4/4] Checking for ssd_analyzer.py...
+echo [5/5] Checking for ssd_analyzer.py...
 if not exist "%SCRIPT_DIR%ssd_analyzer.py" (
     echo [WARNING] ssd_analyzer.py not found in current folder!
     echo.

@@ -29,6 +29,158 @@ def detect_ssd_windows() -> Optional[Dict]:
         pass
     return None
 
+
+def get_smart_data_smartctl(device: str = "") -> Optional[Dict]:
+    """Read SMART data using smartctl (cross-platform). Returns parsed key-value dict."""
+    try:
+        cmd = ["smartctl", "-A"]
+        if device:
+            cmd.append(device)
+        else:
+            # Try common device paths
+            for dev in ["/dev/nvme0", "/dev/nvme1", "/dev/sda", "/dev/sdb", "0:", "1:"]:
+                cmd_test = ["smartctl", "-A", dev]
+                test = subprocess.run(cmd_test, capture_output=True, text=True, timeout=10)
+                if test.returncode == 0 and test.stdout:
+                    cmd = cmd_test
+                    break
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+        if result.returncode != 0 or not result.stdout:
+            return None
+        return parse_smartctl_output(result.stdout)
+    except (FileNotFoundError, subprocess.TimeoutExpired, Exception):
+        return None
+
+
+def get_smart_data_wmi() -> Optional[Dict]:
+    """Read SMART data on Windows via WMI (MSStorageDriver_ATAPISmartData)."""
+    try:
+        ps_cmd = '''
+        $disks = Get-WmiObject -Namespace "root\\wmi" -Class MSStorageDriver_ATAPISmartData
+        foreach ($disk in $disks) {
+            $vendor = $disk.VendorSpecific
+            if ($vendor) {
+                Write-Output $disk.InstanceName
+                Write-Output ($vendor | ForEach-Object { "{0:X2}" -f $_ }) -join " "
+            }
+        }
+        '''
+        result = subprocess.run(["powershell", "-Command", ps_cmd], capture_output=True, text=True, timeout=15)
+        if result.stdout:
+            return parse_wmi_smart(result.stdout)
+    except Exception:
+        pass
+    return None
+
+
+def parse_smartctl_output(output: str) -> Dict:
+    """Parse smartctl -A output for key attributes."""
+    data = {}
+    for line in output.splitlines():
+        line = line.strip()
+        # NVMe format: "Data Units Written       :       12,345,678 [6.32 TB]"
+        # SATA format: "241 Total_LBAs_Written   0x0032   099   099   000    Old_age   Always       -       12345678"
+        if "Data Units Written" in line or "Total_LBAs_Written" in line or "Host Writes" in line:
+            # Extract number (last field usually)
+            parts = line.split()
+            for part in reversed(parts):
+                part = part.replace(",", "").replace("[", "").replace("]", "")
+                try:
+                    val = int(part)
+                    data["total_lbas_written"] = val
+                    break
+                except ValueError:
+                    continue
+        if "Media_Wearout_Indicator" in line or "Percentage Used" in line or "Wear_Leveling_Count" in line:
+            parts = line.split()
+            for part in reversed(parts):
+                try:
+                    val = int(part)
+                    data["wear_percent"] = val
+                    break
+                except ValueError:
+                    continue
+        if "Temperature" in line and "Celsius" in line:
+            parts = line.split()
+            for part in reversed(parts):
+                try:
+                    val = int(part)
+                    data["temperature_c"] = val
+                    break
+                except ValueError:
+                    continue
+        if "Power_On_Hours" in line or "Power On Hours" in line:
+            parts = line.split()
+            for part in reversed(parts):
+                try:
+                    val = int(part)
+                    data["power_on_hours"] = val
+                    break
+                except ValueError:
+                    continue
+    return data
+
+
+def parse_wmi_smart(output: str) -> Dict:
+    """Parse WMI MSStorageDriver_ATAPISmartData vendor specific bytes."""
+    data = {}
+    lines = output.strip().splitlines()
+    i = 0
+    while i < len(lines) - 1:
+        instance = lines[i].strip()
+        hex_bytes = lines[i + 1].strip().split()
+        i += 2
+        # Parse each attribute (12 bytes per attribute)
+        for j in range(0, len(hex_bytes), 12):
+            chunk = hex_bytes[j:j+12]
+            if len(chunk) < 12:
+                break
+            attr_id = int(chunk[0], 16)
+            flags = int(chunk[1], 16)
+            value = int(chunk[2], 16)
+            worst = int(chunk[3], 16)
+            raw = int("".join(chunk[4:12][::-1]), 16)  # Little-endian
+            if attr_id == 241:  # Total_LBAs_Written
+                data["total_lbas_written"] = raw
+            elif attr_id == 233:  # Media Wearout Indicator
+                data["wear_percent"] = 100 - value  # value is remaining %
+            elif attr_id == 194:  # Temperature
+                data["temperature_c"] = raw
+            elif attr_id == 9:  # Power On Hours
+                data["power_on_hours"] = raw
+    return data
+
+
+def get_total_writes_auto(ssd_info: Dict) -> Optional[float]:
+    """Try to auto-detect total host writes in TB. Returns TB or None."""
+    system = platform.system()
+    smart = None
+    
+    if system == "Windows":
+        # Try WMI first (native, no tools needed)
+        smart = get_smart_data_wmi()
+        # Fallback to smartctl if available
+        if not smart or "total_lbas_written" not in smart:
+            smart = get_smart_data_smartctl()
+    else:
+        # Linux/macOS: use smartctl
+        smart = get_smart_data_smartctl()
+    
+    if smart and "total_lbas_written" in smart:
+        # LBA is typically 512 bytes
+        total_bytes = smart["total_lbas_written"] * 512
+        total_tb = total_bytes / (1024 ** 4)
+        print(f"\n  ✅ Auto-detected total writes: {total_tb:.2f} TB")
+        if "wear_percent" in smart:
+            print(f"  📊 Media wear indicator: {smart['wear_percent']}% used")
+        if "temperature_c" in smart:
+            print(f"  🌡️  Temperature: {smart['temperature_c']}°C")
+        if "power_on_hours" in smart:
+            print(f"  ⏱️  Power-on hours: {smart['power_on_hours']}")
+        return total_tb
+    
+    return None
+
 def get_ssd_info() -> Dict:
     """Main SSD detection"""
     print("\n" + "=" * 60)
@@ -107,31 +259,42 @@ def main():
     print(f"\n  📋 Endurance Rating: {tbw} TBW")
     print(f"     (Total Bytes Written - manufacturer warranty limit)")
     
-    # Step 3: Get writes so far
+    # Step 3: Get writes so far (try auto-detect first)
     print("\n" + "=" * 60)
     print("  📊 HOST WRITES INPUT")
     print("=" * 60)
-    print("  Enter total data written to your SSD so far.")
-    print("  If unknown, you can:")
-    print("    - Install CrystalDiskInfo to check")
-    print("    - Check your SSD manufacturer's software")
-    print("    - Enter 0 if you don't know")
-    print()
+    print("  Attempting to auto-read SMART data...")
     
-    while True:
-        try:
-            writes_input = input("  ➡️ Total writes so far (in TB, e.g., 12.5): ")
-            if not writes_input:
-                writes_tb = 0
-                print("  ℹ️ Assuming 0 TB written")
+    auto_writes_tb = get_total_writes_auto(ssd)
+    
+    if auto_writes_tb is not None:
+        writes_tb = auto_writes_tb
+        use_auto = input("  ➡️ Use auto-detected value? (Y/n): ").strip().lower()
+        if use_auto == 'n' or use_auto == 'no':
+            auto_writes_tb = None
+    
+    if auto_writes_tb is None:
+        print("  Enter total data written to your SSD so far.")
+        print("  If unknown, you can:")
+        print("    - Install CrystalDiskInfo to check")
+        print("    - Check your SSD manufacturer's software")
+        print("    - Enter 0 if you don't know")
+        print()
+        
+        while True:
+            try:
+                writes_input = input("  ➡️ Total writes so far (in TB, e.g., 12.5): ")
+                if not writes_input:
+                    writes_tb = 0
+                    print("  ℹ️ Assuming 0 TB written")
+                    break
+                writes_tb = float(writes_input)
+                if writes_tb < 0:
+                    print("  ❌ Please enter a positive number")
+                    continue
                 break
-            writes_tb = float(writes_input)
-            if writes_tb < 0:
-                print("  ❌ Please enter a positive number")
-                continue
-            break
-        except ValueError:
-            print("  ❌ Invalid input. Please enter a number (e.g., 12.5)")
+            except ValueError:
+                print("  ❌ Invalid input. Please enter a number (e.g., 12.5)")
     
     # Step 4: Usage pattern
     print("\n" + "=" * 60)

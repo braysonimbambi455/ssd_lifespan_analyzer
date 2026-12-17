@@ -490,13 +490,78 @@
     <div class="content">
 
         <!-- ======================================================
-             INTERACTIVE CALCULATOR (NEW)
+             QUICK START GUIDE (FIRST - TOP PRIORITY)
+             ====================================================== -->
+        <div class="instructions" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-left-color: #2196f3;">
+            <h3>🚀 Quick Start Guide</h3>
+            <ol>
+                <li><strong>Download</strong> all files using the button below (or clone the repository)</li>
+                <li><strong>Extract</strong> the ZIP to a folder (e.g., <code>C:\SSD_Analyzer</code>)</li>
+                <li><strong>Right-click</strong> <code>install_and_run.bat</code> → <strong>Run as Administrator</strong></li>
+                <li><strong>Run</strong> <code>ssd_analyzer.py</code> and follow the on-screen prompts — the app will <strong>auto-read your SSD's SMART data</strong> (total writes, wear %, temperature)</li>
+                <li><strong>View</strong> your SSD lifespan results instantly!</li>
+            </ol>
+        </div>
+
+        <!-- ======================================================
+             AUTO-DETECT CALLOUT
+             ====================================================== -->
+        <div class="instructions" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-left-color: #4caf50;">
+            <h3>🚀 Want Automatic SMART Data Reading?</h3>
+            <p>The browser calculator requires manual entry of "Total Host Writes". The <strong>Python desktop app</strong> can <strong>auto-read SMART data</strong> directly from your SSD (Windows WMI + smartctl cross-platform) — no manual lookup needed!</p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>✅ Auto-detects total host writes (Total_LBAs_Written)</li>
+                <li>✅ Shows media wear indicator % (SMART 233/177)</li>
+                <li>✅ Reads temperature & power-on hours</li>
+                <li>✅ Works on Windows, Linux, macOS</li>
+            </ul>
+            <button class="btn-primary" onclick="downloadAllFiles(event)" style="margin-top: 15px;">
+                Download Python App (with auto-SMART)
+            </button>
+            <p style="font-size: 0.85em; color: #666; margin-top: 8px;">Runs locally • No data sent anywhere • Open source</p>
+        </div>
+
+        <!-- ======================================================
+             DOWNLOAD SECTION (HIGH PRIORITY)
+             ====================================================== -->
+        <div class="download-section" id="download">
+            <h2>Download Complete Package</h2>
+            <p>Get all files at once as a ZIP archive directly from GitHub. Includes the Python app with <strong>auto SMART data reading</strong> (Windows WMI + smartctl cross-platform).</p>
+            <button class="btn-primary" id="downloadAllBtn" onclick="downloadAllFiles(event)">
+                DOWNLOAD ALL FILES (ZIP)
+            </button>
+            <button class="btn-secondary" onclick="cloneWithGit()">
+                Copy Git Clone Command
+            </button>
+            <button class="btn-secondary" onclick="window.open('https://github.com/braysonimbambi455/ssd_lifespan_analyzer/archive/refs/heads/main.zip', '_blank')">
+                GitHub Direct ZIP
+            </button>
+        </div>
+
+        <!-- ======================================================
+             SYSTEM REQUIREMENTS
+             ====================================================== -->
+        <div class="instructions">
+            <h3>System Requirements</h3>
+            <ul>
+                <li><strong>Windows 10/11</strong> <span class="status-badge badge-windows">Best Support (auto-SMART via WMI)</span></li>
+                <li><strong>macOS/Linux</strong> <span class="status-badge badge-linux">Requires Python + smartctl</span></li>
+                <li><strong>Python 3.7+</strong> (if not using pre-built EXE)</li>
+                <li><strong>Administrator/Sudo</strong> access (for SMART data)</li>
+                <li><strong>smartmontools</strong> (optional - enhances auto-detection on all platforms)</li>
+            </ul>
+        </div>
+
+        <!-- ======================================================
+             INTERACTIVE CALCULATOR (for manual entry)
              ====================================================== -->
         <section class="calculator-section" id="calculator">
-            <h2>🔍 SSD Lifespan Calculator</h2>
+            <h2>🔍 SSD Lifespan Calculator (Manual Entry)</h2>
             <p class="calculator-intro">
                 Enter your SSD details below. All calculations happen in your browser —
                 no data is sent anywhere.
+                <br><br>
+                <em>💡 Prefer auto-detection? <a href="#download" style="color: #667eea;">Download the Python app</a> to auto-read SMART data.</em>
             </p>
 
             <div class="calculator-grid">
@@ -550,44 +615,8 @@
             </div>
         </section>
 
-        <div class="download-section">
-            <h2>Download Complete Package</h2>
-            <p>Get all files at once as a ZIP archive directly from GitHub</p>
-            <button class="btn-primary" id="downloadAllBtn" onclick="downloadAllFiles(event)">
-                DOWNLOAD ALL FILES (ZIP)
-            </button>
-            <button class="btn-secondary" onclick="cloneWithGit()">
-                Copy Git Clone Command
-            </button>
-            <button class="btn-secondary" onclick="window.open('https://github.com/braysonimbambi455/ssd_lifespan_analyzer/archive/refs/heads/main.zip', '_blank')">
-                GitHub Direct ZIP
-            </button>
-        </div>
-
         <div class="file-grid" id="fileGrid">
             <!-- Files will be loaded dynamically -->
-        </div>
-
-        <div class="instructions">
-            <h3>Quick Start Guide</h3>
-            <ol>
-                <li><strong>Download</strong> all files using the button above (or clone the repository)</li>
-                <li><strong>Extract</strong> the ZIP to a folder (e.g., <code>C:\SSD_Analyzer</code>)</li>
-                <li><strong>Right-click</strong> <code>install_and_run.bat</code> → <strong>Run as Administrator</strong></li>
-                <li><strong>Follow</strong> the on-screen prompts</li>
-                <li><strong>View</strong> your SSD lifespan results!</li>
-            </ol>
-        </div>
-
-        <div class="instructions">
-            <h3>System Requirements</h3>
-            <ul>
-                <li><strong>Windows 10/11</strong> <span class="status-badge badge-windows">Best Support</span></li>
-                <li><strong>macOS/Linux</strong> <span class="status-badge badge-linux">Requires Python</span></li>
-                <li><strong>Python 3.7+</strong> (if not using pre-built EXE)</li>
-                <li><strong>Administrator/Sudo</strong> access (for SMART data)</li>
-                <li><strong>CrystalDiskInfo</strong> (optional - for finding total writes)</li>
-            </ul>
         </div>
 
         <div class="instructions">
