@@ -27,6 +27,7 @@
             --radius: 16px;
             --radius-sm: 10px;
             --shadow: 0 20px 60px -20px rgba(15,23,42,0.1);
+            --shadow-sm: 0 8px 24px -8px rgba(15,23,42,0.08);
             --transition: 0.2s ease;
         }
         [data-theme="dark"] {
@@ -45,6 +46,7 @@
             --warning: #f59e0b;
             --danger: #ef4444;
             --shadow: 0 20px 60px -20px rgba(0,0,0,0.5);
+            --shadow-sm: 0 8px 24px -8px rgba(0,0,0,0.3);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -65,30 +67,51 @@
             background: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99,102,241,0.15) 0%, transparent 50%);
         }
         .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-        header { padding: 12px 0; position: sticky; top: 0; background: rgba(248,250,252,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); z-index: 100; transition: background var(--transition), border-color var(--transition); }
-        [data-theme="dark"] header { background: rgba(10,15,26,0.85); }
-        .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 68px; }
-        .logo { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 1.5rem; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
-        .logo-icon { width: 68px; height: 68px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 20px rgba(79,70,229,0.2); transition: transform var(--transition), box-shadow var(--transition); }
-        .logo-icon:hover { transform: scale(1.05); box-shadow: 0 8px 28px rgba(79,70,229,0.3); }
-        .nav-center { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: center; }
-        .nav-links { display: flex; gap: 4px; list-style: none; background: var(--card); padding: 6px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
-        .nav-links a { padding: 10px 22px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.85rem; transition: var(--transition); position: relative; font-family: 'Inter', system-ui, sans-serif; }
-        .nav-links a::after { content: ""; position: absolute; bottom: 8px; left: 50%; width: 0; height: 2px; background: var(--accent); transition: var(--transition); transform: translateX(-50%); }
-        .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--bg); }
+        
+        /* Mobile Overlay & Nav */
+        .mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; opacity: 0; visibility: hidden; transition: var(--transition); }
+        .mobile-overlay.active { opacity: 1; visibility: visible; }
+        .mobile-nav { position: fixed; top: 0; right: 0; bottom: 0; width: 280px; background: var(--bg-elevated); border-left: 1px solid var(--border); z-index: 100; transform: translateX(100%); transition: transform 0.3s ease; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+        .mobile-nav.active { transform: translateX(0); }
+        .mobile-nav-header { display: flex; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid var(--border); }
+        .mobile-nav-header .logo { font-size: 1.4rem; }
+        .mobile-nav-header .logo-icon { width: 48px; height: 48px; }
+        .close-menu-btn { width: 40px; height: 40px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); transition: var(--transition); }
+        .close-menu-btn:hover { background: var(--bg); color: var(--accent); }
+        .mobile-nav-links { list-style: none; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+        .mobile-nav-links a { padding: 14px 16px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 1rem; transition: var(--transition); background: var(--card); border: 1px solid var(--border); }
+        .mobile-nav-links a:hover, .mobile-nav-links a.active { background: var(--accent); color: white; border-color: var(--accent); }
+        
+        header { position: sticky; top: 0; background: rgba(248,250,252,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); z-index: 100; transition: background var(--transition), border-color var(--transition); }
+        [data-theme="dark"] header { background: rgba(10,15,26,0.95); }
+        .nav-container { max-width: 1120px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 72px; }
+        .logo { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 1.5rem; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+        .logo-icon { width: 60px; height: 60px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 16px rgba(79,70,229,0.2); transition: transform var(--transition), box-shadow var(--transition); }
+        .logo-icon:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(79,70,229,0.3); }
+        .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .logo-text span { color: var(--accent); font-weight: 700; }
+        .nav-links { display: flex; gap: 4px; list-style: none; }
+        .nav-links a { padding: 10px 16px; border-radius: 8px; color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: var(--transition); font-family: 'Inter', system-ui, sans-serif; position: relative; }
+        .nav-links a::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 0; height: 2px; background: var(--accent); transition: var(--transition); transform: translateX(-50%); }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); }
         .nav-links a.active::after, .nav-links a:hover::after { width: 70%; }
-        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .nav-actions { display: flex; align-items: center; gap: 16px; }
         .theme-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); color: var(--text-muted); box-shadow: var(--shadow-sm); }
         .theme-toggle:hover { background: var(--bg); border-color: var(--accent); color: var(--accent); transform: scale(1.05); }
         .theme-toggle svg { width: 22px; height: 22px; transition: transform var(--transition); }
         .theme-toggle:hover svg { transform: rotate(15deg); }
-        .nav-cta { padding: 12px 24px; background: linear-gradient(135deg, var(--accent), #7c3aed); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px var(--accent-glow); font-family: 'Inter', system-ui, sans-serif; }
+        .nav-cta { padding: 12px 24px; background: linear-gradient(135deg, var(--accent), #7c3aed); color: white; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px var(--accent-glow); font-family: 'Inter', system-ui, sans-serif; }
         .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--accent-glow); }
+        .mobile-menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); align-items: center; justify-content: center; cursor: pointer; color: var(--text); transition: var(--transition); box-shadow: var(--shadow-sm); }
+        .mobile-menu-btn:hover { background: var(--bg); border-color: var(--accent); }
+        .mobile-menu-btn svg { width: 24px; height: 24px; }
         @media (max-width: 768px) {
-            .nav-center { display: none; }
+            .nav-links { display: none; }
+            .nav-cta { display: none; }
+            .mobile-menu-btn { display: flex; }
             .logo { font-size: 1.25rem; }
-            .logo-icon { width: 52px; height: 52px; }
-            .nav { height: 60px; }
+            .logo-icon { width: 48px; height: 48px; }
+            .nav-container { height: 64px; padding: 0 16px; }
         }
         main { padding: 48px 0 80px; }
         .page-header { text-align: center; max-width: 640px; margin: 0 auto 48px; }
@@ -159,30 +182,48 @@
 </head>
 <body>
 <div class="bg-pattern"></div>
-<div class="container">
-    <header>
-        <nav class="nav">
+
+    <!-- Mobile Overlay & Nav -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <div class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-header">
             <a href="index.html" class="logo">
                 <img src="assets/logo.jpg" alt="SSD Lifespan Analyzer" class="logo-icon" />
-                SSD Lifespan Analyzer
+                <span class="logo-text">SSD Lifespan<br><span>Analyzer</span></span>
             </a>
-            <div class="nav-center">
+            <button class="close-menu-btn" id="closeMenuBtn" aria-label="Close Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <ul class="mobile-nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="calculator.html">Calculator</a></li>
+            <li><a href="guide.html">Guide</a></li>
+            <li><a href="download.html" class="active">Download</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="nav-container">
+                <a href="index.html" class="logo">
+                    <img src="assets/logo.jpg" alt="SSD Lifespan Analyzer" class="logo-icon" />
+                    <span class="logo-text">SSD Lifespan<br><span>Analyzer</span></span>
+                </a>
                 <ul class="nav-links">
                     <li><a href="index.html">Home</a></li>
                     <li><a href="calculator.html">Calculator</a></li>
                     <li><a href="guide.html">Guide</a></li>
                     <li><a href="download.html" class="active">Download</a></li>
                 </ul>
+                <div class="nav-actions">
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+                        <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </button>
+                    <a href="#download-options" class="nav-cta">Get It Free</a>
+                    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg></button>
+                </div>
             </div>
-            <div class="nav-actions">
-                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-                    <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
-                    <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </button>
-                <a href="#download-options" class="nav-cta">Get It Free</a>
-            </div>
-        </nav>
-    </header>
+        </header>
     <main>
         <div class="page-header">
             <h1>Download SSD Lifespan Analyzer</h1>
@@ -423,6 +464,40 @@
     themeToggle.addEventListener('click', () => {
         const currentTheme = html.getAttribute('data-theme');
         applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
+
+    // Mobile menu
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileNav = document.getElementById('mobileNav');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+    const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+    function openMobileNav() {
+        mobileNav.classList.add('active');
+        mobileOverlay.classList.add('active');
+        mobileMenuBtn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileNav() {
+        mobileNav.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    }
+
+    mobileMenuBtn.addEventListener('click', openMobileNav);
+    closeMenuBtn.addEventListener('click', closeMobileNav);
+    mobileOverlay.addEventListener('click', closeMobileNav);
+
+    document.querySelectorAll('.mobile-nav-links a').forEach(link => {
+        link.addEventListener('click', closeMobileNav);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+        }
     });
 
     // CLI tabs
