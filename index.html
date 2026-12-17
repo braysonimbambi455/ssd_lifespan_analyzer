@@ -3,1125 +3,215 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSD Lifespan Analyzer - GitHub Repository</title>
+    <title>SSD Lifespan Analyzer — Know Your SSD's Remaining Life</title>
+    <meta name="description" content="Free, open-source tool to detect your SSD model, read SMART data, and calculate remaining lifespan in years. Runs locally, no data collected.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg: #0a0f1a;
+            --bg-elevated: #111827;
+            --card: #181f2e;
+            --card-hover: #1e293b;
+            --border: #2d3748;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --success: #22c55e;
+            --success-glow: rgba(34, 197, 94, 0.3);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 20px 60px -20px rgba(0,0,0,0.5);
+            --shadow-sm: 0 8px 24px -8px rgba(0,0,0,0.3);
+            --transition: 0.2s ease;
         }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
             min-height: 100vh;
-            padding: 20px;
         }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
+        .bg-pattern {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99,102,241,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(34,197,94,0.1) 0%, transparent 50%);
         }
-
-        .header {
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            color: white;
-            padding: 40px;
-            border-radius: 20px 20px 0 0;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        .github-badge {
-            display: inline-block;
-            background: #24292e;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 30px;
-            margin-top: 15px;
-            font-size: 0.9em;
-            text-decoration: none;
-        }
-
-        .github-badge:hover {
-            background: #3a3f44;
-        }
-
-        .content {
-            background: white;
-            padding: 30px;
-            border-radius: 0 0 20px 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-
-        .download-section {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            border-radius: 15px;
-            padding: 25px;
-            margin: 20px 0;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.2em;
-            border-radius: 50px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: transform 0.2s;
-            margin: 10px;
-        }
-
-        .btn-primary:hover {
-            transform: scale(1.05);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-secondary {
-            background: #28a745;
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            font-size: 1em;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            margin: 5px;
-        }
-
-        .btn-secondary:hover {
-            transform: scale(1.02);
-        }
-
-        .btn-crystal {
-            background: #00a8ff;
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            font-size: 1em;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            margin: 5px;
-        }
-
-        .btn-crystal:hover {
-            transform: scale(1.02);
-            background: #0097e6;
-        }
-
-        .file-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin: 30px 0;
-        }
-
-        .file-card {
-            background: #f8f9fa;
-            border: 2px solid #dee2e6;
-            border-radius: 12px;
-            padding: 20px;
-            transition: all 0.3s;
-        }
-
-        .file-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-
-        .file-icon {
-            font-size: 3em;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .file-name {
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            font-size: 0.9em;
-            text-align: center;
-            background: #e9ecef;
-            padding: 8px;
-            border-radius: 5px;
-            margin: 10px 0;
-            word-break: break-all;
-        }
-
-        .file-desc {
-            font-size: 0.85em;
-            color: #6c757d;
-            text-align: center;
-            margin: 10px 0;
-        }
-
-        .btn-download {
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: bold;
-        }
-
-        .btn-download:hover {
-            background: #0056b3;
-        }
-
-        .instructions {
-            background: #e7f3ff;
-            border-left: 4px solid #2196f3;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 10px;
-        }
-
-        .instructions h3 {
-            margin-bottom: 15px;
-            color: #0c5460;
-        }
-
-        .instructions ol, .instructions ul {
-            margin-left: 20px;
-        }
-
-        .instructions li {
-            margin: 10px 0;
-        }
-
-        .crystal-note {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 8px;
-        }
-
-        .crystal-note strong {
-            color: #856404;
-        }
-
-        .formula-box {
-            background: #e8f5e9;
-            border-left: 4px solid #4caf50;
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 8px;
-            font-family: 'Courier New', monospace;
-        }
-
-        .formula-box strong {
-            color: #2e7d32;
-        }
-
-        code {
-            background: #2d2d2d;
-            color: #f8f8f2;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.9em;
-        }
-
-        pre {
-            background: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 8px;
-            overflow-x: auto;
-            margin: 15px 0;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 20px;
-            font-size: 0.7em;
-            font-weight: bold;
-            margin-left: 10px;
-        }
-
-        .badge-windows { background: #0078d4; color: white; }
-        .badge-linux   { background: #fcc624; color: #000; }
-        .badge-mac     { background: #555555; color: white; }
-
-        .console-area {
-            background: #1e1e1e;
-            color: #d4d4d4;
-            border-radius: 10px;
-            padding: 20px;
-            margin-top: 20px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.85em;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .console-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #444;
-        }
-
-        .console-output {
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-
-        .success-msg {
-            background: #d4edda;
-            color: #155724;
-            padding: 10px;
-            border-radius: 5px;
-            margin: 10px 0;
-            display: none;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 30px;
-            padding: 20px;
-            color: white;
-            opacity: 0.8;
-        }
-
-        .repo-stats {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .repo-stat {
-            background: rgba(255,255,255,0.1);
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.85em;
-        }
-
-        /* ============================================================
-           CALCULATOR STYLES
-           ============================================================ */
-        .calculator-section {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            border-radius: 15px;
-            padding: 30px;
-            margin: 0 0 20px 0;
-        }
-
-        .calculator-section h2 {
-            text-align: center;
-            color: #2c5364;
-            margin-bottom: 8px;
-            font-size: 1.8em;
-        }
-
-        .calculator-intro {
-            text-align: center;
-            color: #555;
-            margin-bottom: 25px;
-            font-size: 0.95em;
-        }
-
-        .calculator-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            background: white;
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-        }
-
-        .calculator-inputs {
-            display: flex;
-            flex-direction: column;
-            gap: 0.9rem;
-        }
-
-        .calculator-inputs label {
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #333;
-        }
-
-        .calculator-inputs input {
-            padding: 12px 15px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-variant-numeric: tabular-nums;
-            transition: border-color 0.2s;
-        }
-
-        .calculator-inputs input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .calculator-results {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .result-primary {
-            text-align: center;
-            margin-bottom: 1.2rem;
-        }
-
-        .result-big {
-            display: block;
-            font-size: 3.2rem;
-            font-weight: 800;
-            line-height: 1.1;
-            font-variant-numeric: tabular-nums;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .result-label {
-            display: block;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #666;
-            margin-bottom: 0.3rem;
-            font-weight: 600;
-        }
-
-        .result-secondary {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.75rem;
-            text-align: center;
-            font-variant-numeric: tabular-nums;
-            margin-bottom: 1rem;
-        }
-
-        .result-secondary > div {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 12px 8px;
-            border: 1px solid #e9ecef;
-        }
-
-        .result-secondary span:last-child {
-            display: block;
-            font-size: 1.05rem;
-            font-weight: 700;
-            margin-top: 0.25rem;
-            color: #2c5364;
-        }
-
-        .endurance-bar {
-            height: 12px;
-            background: #e5e7eb;
-            border-radius: 999px;
-            overflow: hidden;
-            margin: 1rem 0 0.5rem;
-        }
-
-        .endurance-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 999px;
-            transition: width 0.35s ease, background-color 0.35s ease;
-        }
-
-        .endurance-fill.safe    { background: linear-gradient(90deg, #22c55e, #4ade80); }
-        .endurance-fill.warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-        .endurance-fill.danger  { background: linear-gradient(90deg, #ef4444, #f87171); }
-
-        .calculator-note {
-            font-size: 0.8rem;
-            color: #888;
-            margin: 0.5rem 0 0;
-            text-align: center;
-        }
-
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+        header { padding: 24px 0; position: sticky; top: 0; background: rgba(10,15,26,0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
+        .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: var(--text); text-decoration: none; }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), #a855f7); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .nav-links { display: flex; gap: 8px; list-style: none; }
+        .nav-links a { padding: 10px 18px; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: var(--transition); }
+        .nav-links a:hover, .nav-links a.active { background: var(--card); color: var(--text); }
+        .nav-cta { padding: 12px 24px; background: linear-gradient(135deg, var(--accent), #8b5cf6); color: white; border: none; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--accent-glow); }
+        main { padding: 60px 0 80px; }
+        .hero { text-align: center; max-width: 720px; margin: 0 auto 60px; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3); border-radius: 100px; font-size: 0.85rem; color: var(--accent-light); margin-bottom: 24px; font-weight: 500; }
+        .hero-badge::before { content: ""; width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+        h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 20px; background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-sub { font-size: 1.15rem; color: var(--text-muted); max-width: 560px; margin: 0 auto 36px; line-height: 1.7; }
+        .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 32px; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem; text-decoration: none; transition: var(--transition); border: none; cursor: pointer; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), #8b5cf6); color: white; box-shadow: 0 4px 20px var(--accent-glow); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--card-hover); border-color: var(--accent); }
+        .btn-github { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+        .btn-github:hover { color: var(--text); border-color: var(--text-muted); }
+        .trust-indicators { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .trust-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+        .trust-item svg { color: var(--success); flex-shrink: 0; }
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 60px; }
+        .feature-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; transition: var(--transition); position: relative; overflow: hidden; }
+        .feature-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), #a855f7); opacity: 0; transition: var(--transition); }
+        .feature-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow); }
+        .feature-card:hover::before { opacity: 1; }
+        .feature-icon { width: 48px; height: 48px; background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2)); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 1.5rem; }
+        .feature-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+        .feature-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+        .screenshot-section { margin-top: 80px; }
+        .screenshot-frame { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+        .screenshot-header { background: var(--bg-elevated); border-bottom: 1px solid var(--border); padding: 16px 20px; display: flex; align-items: center; gap: 10px; }
+        .screenshot-dots { display: flex; gap: 6px; }
+        .screenshot-dots span { width: 12px; height: 12px; border-radius: 50%; background: var(--border); }
+        .screenshot-dots span:first-child { background: #ff5f57; }
+        .screenshot-dots span:nth-child(2) { background: #febc2e; }
+        .screenshot-dots span:last-child { background: #28ca42; }
+        .screenshot-content { padding: 40px; }
+        .terminal { background: #0d1117; border-radius: 10px; padding: 24px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.9rem; line-height: 1.7; overflow-x: auto; }
+        .terminal-line { margin: 6px 0; }
+        .terminal-prompt { color: var(--accent-light); }
+        .terminal-success { color: var(--success); }
+        .terminal-warning { color: var(--warning); }
+        .terminal-info { color: var(--text-muted); }
+        .terminal-value { color: #fbbf24; font-weight: 600; }
+        footer { padding: 48px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+        footer a { color: var(--accent-light); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
         @media (max-width: 640px) {
-            .calculator-grid { grid-template-columns: 1fr; padding: 20px; }
-            .result-big      { font-size: 2.4rem; }
-            .result-secondary { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .hero-actions { flex-direction: column; align-items: center; }
+            .btn { width: 100%; max-width: 280px; justify-content: center; }
+            .trust-indicators { gap: 16px; }
+            .screenshot-content { padding: 20px; }
         }
     </style>
 </head>
 <body>
+<div class="bg-pattern"></div>
 <div class="container">
-    <div class="header">
-        <h1>SSD Lifespan Analyzer</h1>
-        <p>Detect your SSD model, read SMART data, calculate remaining lifespan</p>
-        <a href="https://github.com/braysonimbambi455/ssd_lifespan_analyzer" class="github-badge" target="_blank">
-            View on GitHub
-        </a>
-        <div class="repo-stats">
-            <span class="repo-stat">Star on GitHub</span>
-            <span class="repo-stat">Python 3.7+</span>
-            <span class="repo-stat">Windows/Linux/Mac</span>
-        </div>
-    </div>
-
-    <div class="content">
-
-        <!-- ======================================================
-             QUICK START GUIDE (FIRST - TOP PRIORITY)
-             ====================================================== -->
-        <div class="instructions" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-left-color: #2196f3;">
-            <h3>🚀 Quick Start Guide</h3>
-            <ol>
-                <li><strong>Download</strong> all files using the button below (or clone the repository)</li>
-                <li><strong>Extract</strong> the ZIP to a folder (e.g., <code>C:\SSD_Analyzer</code>)</li>
-                <li><strong>Right-click</strong> <code>install_and_run.bat</code> → <strong>Run as Administrator</strong></li>
-                <li><strong>Run</strong> <code>ssd_analyzer.py</code> and follow the on-screen prompts — the app will <strong>auto-read your SSD's SMART data</strong> (total writes, wear %, temperature)</li>
-                <li><strong>View</strong> your SSD lifespan results instantly!</li>
-            </ol>
-        </div>
-
-        <!-- ======================================================
-             AUTO-DETECT CALLOUT
-             ====================================================== -->
-        <div class="instructions" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-left-color: #4caf50;">
-            <h3>🚀 Want Automatic SMART Data Reading?</h3>
-            <p>The browser calculator requires manual entry of "Total Host Writes". The <strong>Python desktop app</strong> can <strong>auto-read SMART data</strong> directly from your SSD (Windows WMI + smartctl cross-platform) — no manual lookup needed!</p>
-            <ul style="margin-left: 20px; margin-top: 10px;">
-                <li>✅ Auto-detects total host writes (Total_LBAs_Written)</li>
-                <li>✅ Shows media wear indicator % (SMART 233/177)</li>
-                <li>✅ Reads temperature & power-on hours</li>
-                <li>✅ Works on Windows, Linux, macOS</li>
+    <header>
+        <nav class="nav">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">💾</span>
+                SSD Lifespan Analyzer
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="calculator.html">Calculator</a></li>
+                <li><a href="guide.html">Guide</a></li>
+                <li><a href="download.html">Download</a></li>
             </ul>
-            <button class="btn-primary" onclick="downloadAllFiles(event)" style="margin-top: 15px;">
-                Download Python App (with auto-SMART)
-            </button>
-            <p style="font-size: 0.85em; color: #666; margin-top: 8px;">Runs locally • No data sent anywhere • Open source</p>
-        </div>
-
-        <!-- ======================================================
-             SYSTEM REQUIREMENTS
-             ====================================================== -->
-        <div class="instructions">
-            <h3>System Requirements</h3>
-            <ul>
-                <li><strong>Windows 10/11</strong> <span class="status-badge badge-windows">Best Support (auto-SMART via WMI)</span></li>
-                <li><strong>macOS/Linux</strong> <span class="status-badge badge-linux">Requires Python + smartctl</span></li>
-                <li><strong>Python 3.7+</strong> (if not using pre-built EXE)</li>
-                <li><strong>Administrator/Sudo</strong> access (for SMART data)</li>
-                <li><strong>smartmontools</strong> (optional - enhances auto-detection on all platforms)</li>
-            </ul>
-        </div>
-
-         <!-- ======================================================
-             DOWNLOAD SECTION (HIGH PRIORITY)
-             ====================================================== -->
-        <div class="download-section" id="download">
-            <h2>Download Complete Package</h2>
-            <p>Get all files at once as a ZIP archive directly from GitHub. Includes the Python app with <strong>auto SMART data reading</strong> (Windows WMI + smartctl cross-platform).</p>
-            <button class="btn-primary" id="downloadAllBtn" onclick="downloadAllFiles(event)">
-                DOWNLOAD ALL FILES (ZIP)
-            </button>
-            <button class="btn-secondary" onclick="cloneWithGit()">
-                Copy Git Clone Command
-            </button>
-            <button class="btn-secondary" onclick="window.open('https://github.com/braysonimbambi455/ssd_lifespan_analyzer/archive/refs/heads/main.zip', '_blank')">
-                GitHub Direct ZIP
-            </button>
-        </div>
-
-        <!-- ======================================================
-             INTERACTIVE CALCULATOR (for manual entry)
-             ====================================================== -->
-        <section class="calculator-section" id="calculator">
-            <h2>🔍 SSD Lifespan Calculator (Manual Entry)</h2>
-            <p class="calculator-intro">
-                Enter your SSD details below. All calculations happen in your browser —
-                no data is sent anywhere.
-                <br><br>
-                <em>💡 Prefer auto-detection? <a href="#download" style="color: #667eea;">Download the Python app</a> to auto-read SMART data.</em>
-            </p>
-
-            <div class="calculator-grid">
-                <div class="calculator-inputs">
-                    <label for="model">SSD Model</label>
-                    <select id="model">
-                        <option value="">-- Select a model (auto-fills TBW) --</option>
-                    </select>
-
-                    <label for="capacity">SSD Capacity (GB)</label>
-                    <input type="number" id="capacity" value="500" min="1" step="1" />
-
-                    <label for="tbw">Rated TBW (TB)</label>
-                    <input type="number" id="tbw" value="300" min="1" step="1" />
-
-                    <label for="writes">Total Host Writes So Far (GB)</label>
-                    <input type="number" id="writes" value="10240" min="0" step="1" />
-
-                    <label for="days">Days Since Purchase</label>
-                    <input type="number" id="days" value="365" min="1" step="1" />
-                </div>
-
-                <div class="calculator-results" aria-live="polite">
-                    <div class="result-primary">
-                        <span class="result-label">Endurance Used</span>
-                        <span id="usedPercent" class="result-big">—</span>
-                    </div>
-
-                    <div class="result-secondary">
-                        <div>
-                            <span class="result-label">Daily Writes</span>
-                            <span id="dailyWrites">—</span>
-                        </div>
-                        <div>
-                            <span class="result-label">Remaining TBW</span>
-                            <span id="remainingTBW">—</span>
-                        </div>
-                        <div>
-                            <span class="result-label">Estimated Remaining</span>
-                            <span id="remainingLife">—</span>
-                        </div>
-                    </div>
-
-                    <div class="endurance-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-                        <div id="enduranceFill" class="endurance-fill"></div>
-                    </div>
-                    <p class="calculator-note">
-                        Calculated as: remaining TBW ÷ (daily writes × 365 ÷ 1024)
-                    </p>
-                </div>
+            <a href="download.html" class="nav-cta">Download Free</a>
+        </nav>
+    </header>
+    <main>
+        <section class="hero">
+            <span class="hero-badge">Open Source · No Data Collected · Runs Locally</span>
+            <h1>Know Your SSD's Remaining Life in Seconds</h1>
+            <p class="hero-sub">Auto-detect your SSD model, read SMART data directly, and calculate exactly how many years your drive has left. No manual lookup. No cloud. Just answers.</p>
+            <div class="hero-actions">
+                <a href="download.html" class="btn btn-primary">⬇ Download for Windows</a>
+                <a href="calculator.html" class="btn btn-secondary">Try Web Calculator</a>
+                <a href="https://github.com/braysonimbambi455/ssd_lifespan_analyzer" target="_blank" class="btn btn-github">View on GitHub</a>
+            </div>
+            <div class="trust-indicators">
+                <div class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Secure & Private</div>
+                <div class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>No Internet Required</div>
+                <div class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>MIT Licensed</div>
+                <div class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>Windows, Linux, macOS</div>
             </div>
         </section>
 
-        <div class="file-grid" id="fileGrid">
-            <!-- Files will be loaded dynamically -->
-        </div>
+        <section class="features">
+            <article class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Auto-Detect Your SSD</h3>
+                <p>Identifies your exact drive model (Samsung, WD, Crucial, Kingston, etc.) and capacity automatically via Windows WMI or smartctl.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Reads Real SMART Data</h3>
+                <p>Fetches Total Host Writes, Media Wear Indicator, Temperature, and Power-On Hours directly from the drive — no CrystalDiskInfo needed.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">⏱️</div>
+                <h3>Instant Lifespan Calculation</h3>
+                <p>Calculates remaining years based on actual writes, rated TBW, and your daily usage pattern. Shows endurance used % and health status.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">💾</div>
+                <h3>Save & Share Reports</h3>
+                <p>Generates timestamped text reports with all metrics. Perfect for tracking drive health over time or sharing with IT support.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Runs Locally, Zero Tracking</h3>
+                <p>No telemetry, no accounts, no network calls. Your drive data never leaves your machine. Open source — inspect the code yourself.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Standalone EXE Available</h3>
+                <p>Build a single .exe with PyInstaller — run on any Windows PC without installing Python. Great for USB tools or fleet audits.</p>
+            </article>
+        </section>
 
-        <div class="instructions">
-            <h3>Run Without Downloading (Git Clone)</h3>
-            <pre><code id="gitCommand">git clone https://github.com/braysonimbambi455/ssd_lifespan_analyzer.git
-cd ssd_lifespan_analyzer
-# On Windows (Run as Administrator):
-install_and_run.bat
-# On Linux/Mac:
-sudo python3 ssd_analyzer.py</code></pre>
-            <button onclick="copyGitCommand()" style="margin-top: 10px; padding: 5px 15px;">Copy Commands</button>
-        </div>
-
-        <div class="instructions">
-            <h3>Understanding Results</h3>
-            <ul>
-                <li><strong>TBW</strong> = Total Bytes Written (manufacturer endurance rating)</li>
-                <li><strong>Remaining TBW</strong> = Rating - Writes so far</li>
-                <li><strong>Lifespan</strong> = Remaining TBW ÷ (Daily writes × 365 ÷ 1024)</li>
-                <li><strong>Note:</strong> 1 TB = 1024 GB</li>
-            </ul>
-
-            <h3 style="margin-top: 20px;">How to Calculate Your Daily Writes</h3>
-            <div class="formula-box">
-                <strong>Formula:</strong><br>
-                Daily Writes = Total Writes ÷ Number of days since purchase<br><br>
-                <strong>Example:</strong><br>
-                If you bought your SSD 365 days ago and have written 10 TB (10,240 GB):<br>
-                Daily Writes = 10,240 GB ÷ 365 days = <strong>28 GB/day</strong>
+        <section class="screenshot-section">
+            <div class="screenshot-frame">
+                <div class="screenshot-header">
+                    <div class="screenshot-dots"><span></span><span></span><span></span></div>
+                    <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 12px;">ssd_analyzer.py — Windows Terminal</span>
+                </div>
+                <div class="screenshot-content">
+                    <div class="terminal">
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-info">SSD LIFESPAN ANALYZER — Detecting hardware...</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-success">✅ Detected: Samsung SSD 980 PRO 1TB</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-info">📊 Reading SMART data via WMI...</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-success">✅ Total Host Writes: 24.5 TB</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-success">📊 Media Wear: 12% used</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-success">🌡️ Temperature: 38°C</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-info">⏱️ Power-On Hours: 4,231</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-info">📋 Endurance Rating: 600 TBW</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-value">📍 ESTIMATED LIFESPAN: 8.2 YEARS</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-success">✅ Excellent — Drive has plenty of life left</span></div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-info">💾 Report saved: ssd_report_20261217_143211.txt</span></div>
+                    </div>
+                </div>
             </div>
-            <div class="crystal-note">
-                <strong>Pro Tip:</strong> You can find your SSD's purchase date from your email receipt or by checking the manufacturing date using CrystalDiskInfo. Use this formula to get your actual average daily write usage for more accurate lifespan predictions!
-            </div>
-
-            <h3 style="margin-top: 20px;">How to Find Your SSD's Total Writes Using CrystalDiskInfo</h3>
-            <div class="crystal-note">
-                <strong>CrystalDiskInfo</strong> is a free, open-source tool that shows detailed SMART data including total host writes.
-            </div>
-            <ol>
-                <li><strong>Download CrystalDiskInfo</strong> from the official website:
-                    <br><br>
-                    <button class="btn-crystal" onclick="window.open('https://crystalmark.info/en/software/crystaldiskinfo/', '_blank')">
-                        Visit CrystalDiskInfo Official Website
-                    </button>
-                    <button class="btn-crystal" onclick="window.open('https://sourceforge.net/projects/crystaldiskinfo/files/latest/download', '_blank')" style="background: #28a745;">
-                        Direct Download Latest Version (v9.9.0)
-                    </button>
-                </li>
-                <li><strong>Install CrystalDiskInfo</strong> - Run the installer with default settings</li>
-                <li><strong>Launch CrystalDiskInfo</strong> as Administrator (right-click → Run as Administrator)</li>
-                <li><strong>Find "Total Host Writes"</strong> - Look for these fields in the main window:
-                    <ul>
-                        <li><strong>Total Host Writes</strong> - Shows total data written to the SSD</li>
-                        <li><strong>Total LBAs Written</strong> - Alternative format</li>
-                        <li>Value is typically shown in <strong>GB or TB</strong></li>
-                    </ul>
-                </li>
-                <li><strong>Note the total writes value</strong> - For example: <code>Total Host Writes: 24556 GB (24.5 TB)</code></li>
-                <li><strong>Calculate your daily writes</strong> using the formula above (Total Writes ÷ Days since purchase)</li>
-                <li><strong>Enter the daily writes value</strong> when prompted by the SSD Lifespan Analyzer for accurate lifespan prediction!</li>
-            </ol>
-            <div class="crystal-note" style="margin-top: 15px;">
-                <strong>Example Screenshot Location:</strong> In CrystalDiskInfo, look under the "SMART Information" section. The "Total Host Writes" row shows your SSD's lifetime data written.
-            </div>
-        </div>
-
-        <div class="console-area">
-            <div class="console-header">
-                <span class="console-title">Live Instructions & Downloads</span>
-                <button class="btn-secondary" onclick="clearConsole()" style="padding: 5px 15px; font-size: 0.8em;">Clear</button>
-            </div>
-            <div class="console-output" id="consoleOutput">
-                <div>> Welcome to SSD Lifespan Analyzer</div>
-                <div>> Repository: braysonimbambi455/ssd_lifespan_analyzer</div>
-                <div>> Click any file below to download individually</div>
-                <div>> Or click "DOWNLOAD ALL FILES" to get everything at once</div>
-            </div>
-        </div>
-
-        <div id="successMsg" class="success-msg"></div>
-    </div>
+        </section>
+    </main>
     <footer>
-        Open Source | MIT License | No data collected | Runs entirely on your computer
-        <br>
-        <small>GitHub: <a href="https://github.com/braysonimbambi455/ssd_lifespan_analyzer" style="color: white;" target="_blank">braysonimbambi455/ssd_lifespan_analyzer</a></small>
-        <br>
-        <small>CrystalDiskInfo: <a href="https://crystalmark.info/en/software/crystaldiskinfo/" style="color: white;" target="_blank">https://crystalmark.info/en/software/crystaldiskinfo/</a></small>
+        <div class="footer-links">
+            <a href="https://github.com/braysonimbambi455/ssd_lifespan_analyzer" target="_blank">GitHub</a>
+            <a href="calculator.html">Web Calculator</a>
+            <a href="guide.html">User Guide</a>
+            <a href="download.html">Download</a>
+        </div>
+        <p>SSD Lifespan Analyzer • MIT License • No data collected • Runs entirely on your computer</p>
     </footer>
 </div>
-
-<script>
-    /* =========================================================
-       CONFIG
-       ========================================================= */
-    const REPO_OWNER = "braysonimbambi455";
-    const REPO_NAME  = "ssd_lifespan_analyzer";
-    const BRANCH     = "main";
-
-    const REPO_FILES = [
-        {
-            name: "ssd_analyzer.py",
-            desc: "Main Python script - detects SSD, reads SMART data, calculates lifespan",
-            icon: "",
-            size: "~8 KB",
-            type: "script"
-        },
-        {
-            name: "install_and_run.bat",
-            desc: "One-click installer (Windows) - Automatically installs dependencies and runs",
-            icon: "",
-            size: "~1 KB",
-            type: "batch"
-        },
-        {
-            name: "run_ssd_analyzer.bat",
-            desc: "Simple launcher for Windows - Just runs the Python script",
-            icon: "",
-            size: "~0.5 KB",
-            type: "batch"
-        },
-        {
-            name: "build_exe.bat",
-            desc: "Create standalone EXE file - No Python installation needed after build",
-            icon: "",
-            size: "~1 KB",
-            type: "batch"
-        },
-        {
-            name: "run_as_admin.ps1",
-            desc: "PowerShell script - Runs with administrator rights",
-            icon: "",
-            size: "~0.5 KB",
-            type: "powershell"
-        }
-    ];
-
-    /* =========================================================
-       FILE GRID
-       ========================================================= */
-    function populateFileGrid() {
-        const grid = document.getElementById('fileGrid');
-        grid.innerHTML = '';
-        REPO_FILES.forEach(file => {
-            const card = document.createElement('div');
-            card.className = 'file-card';
-            card.innerHTML = `
-                <div class="file-icon">${file.icon}</div>
-                <div class="file-name">${file.name}</div>
-                <div class="file-desc">${file.desc}</div>
-                <div class="file-desc" style="font-size:0.7em;color:#999;">${file.size}</div>
-                <button class="btn-download" onclick="downloadSingleFile('${file.name}')">
-                    Download ${file.name}
-                </button>`;
-            grid.appendChild(card);
-        });
-    }
-
-    /* =========================================================
-       HELPER: trigger a browser download from a Blob
-       ========================================================= */
-    function triggerDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    /* =========================================================
-       DOWNLOAD SINGLE FILE
-       ========================================================= */
-    function downloadSingleFile(filename) {
-        const url = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${filename}`;
-        addConsoleMessage(`Downloading: ${filename}...`, 'info');
-        addConsoleMessage(`   Source: ${url}`, 'info');
-
-        fetch(url, { cache: 'no-store' })
-            .then(r => {
-                if (!r.ok) throw new Error(`File not found (HTTP ${r.status})`);
-                return r.text();
-            })
-            .then(content => {
-                triggerDownload(new Blob([content], { type: 'text/plain' }), filename);
-                addConsoleMessage(`Downloaded: ${filename}`, 'success');
-                showSuccessMessage(`${filename} downloaded successfully!`);
-            })
-            .catch(err => {
-                addConsoleMessage(`Error downloading ${filename}: ${err.message}`, 'error');
-                addConsoleMessage(`   Make sure the file exists in the GitHub repository`, 'warning');
-            });
-    }
-
-    /* =========================================================
-       JSZIP LOADER (loaded once, cached promise)
-       ========================================================= */
-    let jszipPromise = null;
-    function loadJSZip() {
-        if (window.JSZip) return Promise.resolve(window.JSZip);
-        if (jszipPromise) return jszipPromise;
-        jszipPromise = new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-            s.onload  = () => resolve(window.JSZip);
-            s.onerror = () => { jszipPromise = null; reject(new Error('Failed to load JSZip library')); };
-            document.body.appendChild(s);
-        });
-        return jszipPromise;
-    }
-
-    /* =========================================================
-       DOWNLOAD ALL FILES AS ZIP
-       ========================================================= */
-    async function downloadAllFiles(event) {
-        const btn = (event && event.target && event.target.closest)
-            ? event.target.closest('button')
-            : document.getElementById('downloadAllBtn');
-
-        const originalText = btn ? btn.innerHTML : '';
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'Preparing ZIP...';
-        }
-
-        addConsoleMessage(`Preparing ZIP package (${REPO_FILES.length} files)...`, 'info');
-
-        try {
-            const JSZip = await loadJSZip();
-            const zip = new JSZip();
-
-            const results = await Promise.allSettled(
-                REPO_FILES.map(async file => {
-                    const url = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${file.name}`;
-                    const r = await fetch(url, { cache: 'no-store' });
-                    if (!r.ok) throw new Error(`HTTP ${r.status} for ${file.name}`);
-                    const content = await r.text();
-                    zip.file(file.name, content);
-                    addConsoleMessage(`   Added: ${file.name}`, 'success');
-                    return file.name;
-                })
-            );
-
-            const okCount   = results.filter(r => r.status === 'fulfilled').length;
-            const failCount = results.length - okCount;
-
-            results.forEach(r => {
-                if (r.status === 'rejected') {
-                    addConsoleMessage(`   Failed: ${r.reason.message}`, 'error');
-                }
-            });
-
-            if (okCount === 0) {
-                throw new Error('No files could be fetched. Check the repository name and branch.');
-            }
-
-            const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-            triggerDownload(blob, `${REPO_NAME}.zip`);
-
-            addConsoleMessage(
-                `\nZIP created: ${REPO_NAME}.zip ` +
-                `(${okCount} file${okCount !== 1 ? 's' : ''}, ${(blob.size / 1024).toFixed(1)} KB)`,
-                'success'
-            );
-            if (failCount > 0) {
-                addConsoleMessage(`${failCount} file(s) skipped (not found on GitHub)`, 'warning');
-            }
-
-            showSuccessMessage(
-                `Downloaded ${REPO_NAME}.zip${failCount ? ` (${failCount} skipped)` : ''}!`
-            );
-        } catch (err) {
-            addConsoleMessage(`ZIP failed: ${err.message}`, 'error');
-            alert(`Download failed: ${err.message}`);
-        } finally {
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = originalText || 'DOWNLOAD ALL FILES (ZIP)';
-            }
-        }
-    }
-
-    /* =========================================================
-       CLIPBOARD with legacy fallback
-       ========================================================= */
-    async function copyToClipboard(text) {
-        if (navigator.clipboard && window.isSecureContext) {
-            try {
-                await navigator.clipboard.writeText(text);
-                return true;
-            } catch (_) { /* fall through */ }
-        }
-        try {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            const ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        } catch (_) {
-            return false;
-        }
-    }
-
-    /* =========================================================
-       COPY GIT CLONE COMMAND
-       ========================================================= */
-    async function cloneWithGit() {
-        const command = `git clone https://github.com/${REPO_OWNER}/${REPO_NAME}.git`;
-        const ok = await copyToClipboard(command);
-
-        if (ok) {
-            addConsoleMessage(`Git clone command copied to clipboard!`, 'success');
-            addConsoleMessage(`   Command: ${command}`, 'cmd');
-            addConsoleMessage(`   Then run: cd ${REPO_NAME}`, 'cmd');
-            showSuccessMessage("Git clone command copied!");
-        } else {
-            addConsoleMessage(`Clipboard blocked by browser. Copy manually:`, 'warning');
-            addConsoleMessage(`   ${command}`, 'cmd');
-            window.prompt('Copy this command manually (Ctrl+C):', command);
-        }
-    }
-
-    /* =========================================================
-       COPY FULL SETUP COMMANDS
-       ========================================================= */
-    async function copyGitCommand() {
-        const commands =
-`git clone https://github.com/${REPO_OWNER}/${REPO_NAME}.git
-cd ${REPO_NAME}
-# On Windows (Run as Administrator):
-install_and_run.bat
-# On Linux/Mac:
-sudo python3 ssd_analyzer.py`;
-
-        const ok = await copyToClipboard(commands);
-
-        if (ok) {
-            addConsoleMessage(`Complete setup commands copied!`, 'success');
-            showSuccessMessage("All commands copied to clipboard!");
-        } else {
-            addConsoleMessage(`Clipboard blocked by browser. Copy manually:`, 'warning');
-            addConsoleMessage(commands, 'cmd');
-            window.prompt('Copy these commands manually (Ctrl+C):', commands);
-        }
-    }
-
-    /* =========================================================
-       CONSOLE + UI HELPERS
-       ========================================================= */
-    function addConsoleMessage(message, type = 'info') {
-        const out = document.getElementById('consoleOutput');
-        const line = document.createElement('div');
-        const colors = {
-            error:   '#f48771',
-            success: '#6a9955',
-            warning: '#dcdcaa',
-            cmd:     '#ce9178',
-            info:    '#d4d4d4'
-        };
-        line.style.color = colors[type] || colors.info;
-        line.style.margin = '2px 0';
-        line.style.whiteSpace = 'pre-wrap';
-        line.textContent = message;
-        out.appendChild(line);
-        out.scrollTop = out.scrollHeight;
-    }
-
-    function clearConsole() {
-        document.getElementById('consoleOutput').innerHTML =
-            '<div>> Console cleared. Ready for commands.</div>';
-    }
-
-    function showSuccessMessage(msg) {
-        const d = document.getElementById('successMsg');
-        d.innerHTML = `✅ ${msg}`;
-        d.style.display = 'block';
-        setTimeout(() => { d.style.display = 'none'; }, 3000);
-    }
-
-    /* =========================================================
-       INIT
-       ========================================================= */
-    populateFileGrid();
-
-    addConsoleMessage(`\nREPOSITORY: ${REPO_OWNER}/${REPO_NAME}`, 'success');
-    addConsoleMessage(`Click "Download All Files" to get everything at once`, 'info');
-    addConsoleMessage(`Then extract and run install_and_run.bat as Administrator`, 'info');
-    addConsoleMessage(`Or visit: https://github.com/${REPO_OWNER}/${REPO_NAME}`, 'info');
-    addConsoleMessage(`Use CrystalDiskInfo to find your SSD's total writes: https://crystalmark.info/`, 'info');
-</script>
-
-<!-- =========================================================
-     INTERACTIVE CALCULATOR LOGIC (NEW)
-     ========================================================= -->
-<script>
-(function () {
-    // --- TBW Database (from ssd_analyzer.py) ---
-    const TBW_DB = {
-        "Samsung 870 EVO": 600, "Samsung 860 EVO": 600, "Samsung 970 EVO": 600,
-        "Samsung 980 Pro": 600, "Samsung 990 Pro": 1200, "Samsung 850 EVO": 300,
-        "WD Blue": 400, "WD Black SN770": 600, "WD Black SN850": 700,
-        "Crucial MX500": 360, "Crucial P3": 440, "Crucial P5": 600,
-        "Kingston A400": 160, "Kingston KC3000": 800, "Kingston Fury": 1000,
-        "Seagate FireCuda 520": 800, "SK Hynix Gold P31": 750,
-        "Intel 660p": 400, "Intel 670p": 600, "Sabrent Rocket": 700,
-        "Corsair MP600": 900, "TeamGroup MP33": 400, "PNY CS900": 200,
-    };
-
-    // --- Grab elements ---
-    const modelEl         = document.getElementById('model');
-    const capacityEl      = document.getElementById('capacity');
-    const tbwEl           = document.getElementById('tbw');
-    const writesEl        = document.getElementById('writes');
-    const daysEl          = document.getElementById('days');
-
-    const usedPercentEl   = document.getElementById('usedPercent');
-    const dailyWritesEl   = document.getElementById('dailyWrites');
-    const remainingTBWEl  = document.getElementById('remainingTBW');
-    const remainingLifeEl = document.getElementById('remainingLife');
-    const enduranceFill   = document.getElementById('enduranceFill');
-
-    if (!capacityEl) return; // Calculator not present on page — bail safely
-
-    // --- Calculation ---
-    function calculate() {
-        // Read inputs (fallback to defaults if empty / invalid)
-        const ratedTBW    = parseFloat(tbwEl.value)   || 300;   // TB
-        const totalWrites = parseFloat(writesEl.value) || 0;    // GB
-        const days        = parseFloat(daysEl.value)   || 1;    // days
-
-        // Convert total writes to TB
-        const writesTB = totalWrites / 1024;
-
-        // Average daily writes in GB/day
-        const dailyWrites = totalWrites / days;
-
-        // Remaining TBW (clamp at zero)
-        const remainingTBW = Math.max(0, ratedTBW - writesTB);
-
-        // Endurance used %  (clamped 0–100 for display)
-        const rawUsedPercent = ratedTBW > 0 ? (writesTB / ratedTBW) * 100 : 0;
-        const usedPercent    = Math.min(100, Math.max(0, rawUsedPercent));
-
-        // Estimated remaining life in years
-        //   dailyWrites (GB)  * 365  / 1024 = TB/year
-        const dailyTB = dailyWrites / 1024;
-        const remainingYears = dailyTB > 0
-            ? remainingTBW / (dailyTB * 365)
-            : Infinity;
-
-        // --- Update UI ---
-        usedPercentEl.textContent   = usedPercent.toFixed(1) + '%';
-        dailyWritesEl.textContent   = dailyWrites.toFixed(2) + ' GB/day';
-        remainingTBWEl.textContent  = remainingTBW.toFixed(2) + ' TB';
-
-        if (!isFinite(remainingYears) || remainingYears > 100) {
-            remainingLifeEl.textContent = '—';
-        } else if (remainingYears < 1) {
-            remainingLifeEl.textContent = Math.max(0, Math.round(remainingYears * 12)) + ' months';
-        } else {
-            remainingLifeEl.textContent = remainingYears.toFixed(1) + ' years';
-        }
-
-        // Endurance bar
-        enduranceFill.style.width = usedPercent + '%';
-
-        // Colour coding
-        enduranceFill.classList.remove('safe', 'warning', 'danger');
-        if (usedPercent < 70) {
-            enduranceFill.classList.add('safe');
-        } else if (usedPercent < 90) {
-            enduranceFill.classList.add('warning');
-        } else {
-            enduranceFill.classList.add('danger');
-        }
-    }
-
-    // --- Populate model dropdown ---
-    Object.keys(TBW_DB).sort().forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
-        modelEl.appendChild(opt);
-    });
-
-    // --- Wire up events ---
-    [modelEl, capacityEl, tbwEl, writesEl, daysEl].forEach(el => {
-        if (el) el.addEventListener('input', calculate);
-    });
-
-    // Model change auto-fills TBW
-    modelEl.addEventListener('change', () => {
-        const tbw = TBW_DB[modelEl.value];
-        if (tbw) tbwEl.value = tbw;
-        calculate();
-    });
-
-    // Initial calculation on page load
-    calculate();
-})();
-</script>
 </body>
 </html>

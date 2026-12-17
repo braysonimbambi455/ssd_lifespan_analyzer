@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Guide — SSD Lifespan Analyzer</title>
+    <meta name="description" content="Complete guide to using SSD Lifespan Analyzer: installation, auto-SMART reading, understanding results, and calculating daily writes.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0f1a;
+            --bg-elevated: #111827;
+            --card: #181f2e;
+            --card-hover: #1e293b;
+            --border: #2d3748;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 20px 60px -20px rgba(0,0,0,0.5);
+            --transition: 0.2s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+        .bg-pattern {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99,102,241,0.15) 0%, transparent 50%);
+        }
+        .container { max-width: 880px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+        header { padding: 20px 0; position: sticky; top: 0; background: rgba(10,15,26,0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
+        .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), #a855f7); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .nav-links { display: flex; gap: 6px; list-style: none; }
+        .nav-links a { padding: 10px 16px; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.85rem; transition: var(--transition); }
+        .nav-links a:hover, .nav-links a.active { background: var(--card); color: var(--text); }
+        .nav-cta { padding: 10px 20px; background: linear-gradient(135deg, var(--accent), #8b5cf6); color: white; border: none; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--accent-glow); }
+        main { padding: 48px 0 80px; }
+        .page-header { text-align: center; margin-bottom: 48px; }
+        .page-header h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px; }
+        .page-header p { color: var(--text-muted); font-size: 1.05rem; }
+        .guide-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px; margin-bottom: 24px; }
+        .guide-card h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+        .guide-card h2::before { content: ""; width: 4px; height: 28px; background: linear-gradient(180deg, var(--accent), #a855f7); border-radius: 2px; }
+        .guide-card h3 { font-size: 1.1rem; font-weight: 600; margin: 28px 0 12px; color: var(--accent-light); }
+        .guide-card h4 { font-size: 0.95rem; font-weight: 600; margin: 20px 0 10px; color: var(--text); }
+        .guide-card p { color: var(--text-muted); margin-bottom: 14px; }
+        .guide-card ul, .guide-card ol { margin-left: 24px; color: var(--text-muted); }
+        .guide-card li { margin: 10px 0; }
+        .guide-card code { background: var(--bg-elevated); color: var(--accent-light); padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.9em; }
+        .guide-card pre { background: #0d1117; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.6; }
+        .guide-card pre code { background: transparent; color: var(--text); padding: 0; }
+        .step-list { counter-reset: step; list-style: none; margin-left: 0; }
+        .step-list li { position: relative; padding-left: 60px; margin: 24px 0; min-height: 48px; }
+        .step-list li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0; width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent), #8b5cf6); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 1.1rem; }
+        .step-list li strong { color: var(--text); }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 100px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+        .badge-windows { background: rgba(0,120,212,0.2); color: #60c4ff; border: 1px solid rgba(0,120,212,0.3); }
+        .badge-linux { background: rgba(252,198,36,0.2); color: #fcc624; border: 1px solid rgba(252,198,36,0.3); }
+        .badge-mac { background: rgba(139,92,246,0.2); color: #a85cf6; border: 1px solid rgba(139,92,246,0.3); }
+        .formula-box { background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(34,197,94,0.05)); border: 1px solid rgba(34,197,94,0.2); border-left: 4px solid var(--success); border-radius: var(--radius-sm); padding: 20px; margin: 16px 0; font-family: 'JetBrains Mono', monospace; }
+        .formula-box strong { color: var(--success); }
+        .note-box { background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.05)); border: 1px solid rgba(245,158,11,0.2); border-left: 4px solid var(--warning); border-radius: var(--radius-sm); padding: 20px; margin: 16px 0; }
+        .note-box strong { color: var(--warning); }
+        .requirements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+        .req-item { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 20px; display: flex; align-items: flex-start; gap: 12px; }
+        .req-icon { width: 36px; height: 36px; background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+        .req-content strong { display: block; color: var(--text); margin-bottom: 4px; }
+        .req-content span { color: var(--text-muted); font-size: 0.9rem; }
+        .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; background: linear-gradient(135deg, var(--accent), #8b5cf6); color: white; border: none; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem; text-decoration: none; transition: var(--transition); cursor: pointer; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--accent-glow); }
+        .cta-section { text-align: center; margin-top: 48px; }
+        footer { padding: 40px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+        footer a { color: var(--accent-light); text-decoration: none; }
+        @media (max-width: 640px) {
+            .guide-card { padding: 24px; }
+            .step-list li { padding-left: 52px; }
+            .step-list li::before { width: 36px; height: 36px; font-size: 1rem; }
+            .requirements-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+    <header>
+        <nav class="nav">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">💾</span>
+                SSD Lifespan Analyzer
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="calculator.html">Calculator</a></li>
+                <li><a href="guide.html" class="active">Guide</a></li>
+                <li><a href="download.html">Download</a></li>
+            </ul>
+            <a href="download.html" class="nav-cta">Download App</a>
+        </nav>
+    </header>
+    <main>
+        <div class="page-header">
+            <h1>User Guide</h1>
+            <p>Everything you need to get accurate SSD lifespan estimates — from installation to reading results.</p>
+        </div>
+
+        <article class="guide-card">
+            <h2>Quick Start (5 Steps)</h2>
+            <ol class="step-list">
+                <li><strong>Download</strong> all files using the button below (or clone the repository)</li>
+                <li><strong>Extract</strong> the ZIP to a folder (e.g., <code>C:\SSD_Analyzer</code>)</li>
+                <li><strong>Right-click</strong> <code>install_and_run.bat</code> → <strong>Run as Administrator</strong></li>
+                <li><strong>Run</strong> <code>ssd_analyzer.py</code> and follow the on-screen prompts — the app will <strong>auto-read your SSD's SMART data</strong> (total writes, wear %, temperature)</li>
+                <li><strong>View</strong> your SSD lifespan results instantly!</li>
+            </ol>
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="download.html" class="btn">⬇ Download Complete Package</a>
+            </div>
+        </article>
+
+        <article class="guide-card">
+            <h2>System Requirements</h2>
+            <div class="requirements-grid">
+                <div class="req-item">
+                    <div class="req-icon">🪟</div>
+                    <div class="req-content">
+                        <strong>Windows 10/11</strong>
+                        <span>Best support — auto-SMART via native WMI (no extra tools needed)</span>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-icon">🐧</div>
+                    <div class="req-content">
+                        <strong>macOS / Linux</strong>
+                        <span>Requires Python 3.7+ and <code>smartctl</code> (from smartmontools)</span>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-icon">🐍</div>
+                    <div class="req-content">
+                        <strong>Python 3.7+</strong>
+                        <span>Required if not using the pre-built standalone EXE</span>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-icon">🔐</div>
+                    <div class="req-content">
+                        <strong>Admin / Sudo</strong>
+                        <span>Required to read SMART data from physical drives</span>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-icon">🔧</div>
+                    <div class="req-content">
+                        <strong>smartmontools (optional)</strong>
+                        <span>Enhances auto-detection on all platforms — install via <code>choco</code>, <code>winget</code>, <code>brew</code>, or <code>apt</code></span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="guide-card">
+            <h2>How It Works</h2>
+            <p>The app calculates remaining lifespan using this formula:</p>
+            <div class="formula-box">
+<strong>Remaining Years = Remaining TBW ÷ (Daily Writes GB × 365 ÷ 1024)</strong>
+
+Where:
+• <strong>Remaining TBW</strong> = Rated TBW − Total Host Writes (from SMART)
+• <strong>Daily Writes</strong> = Total Host Writes ÷ Days Since Purchase
+• <strong>1 TB = 1024 GB</strong> (binary, not decimal)
+            </div>
+            <p>The app automatically:</p>
+            <ul>
+                <li>Detects your SSD model and capacity</li>
+                <li>Looks up the rated TBW from a built-in database (24 popular models)</li>
+                <li>Reads <code>Total_LBAs_Written</code> (SMART attribute 241) via WMI or <code>smartctl</code></li>
+                <li>Reads Media Wear Indicator (attribute 233/177), Temperature (194), Power-On Hours (9)</li>
+                <li>Calculates daily write average and projects remaining years</li>
+            </ul>
+        </article>
+
+        <article class="guide-card">
+            <h2>Understanding Your Results</h2>
+            <h3>Endurance Used %</h3>
+            <p>The primary metric — how much of the manufacturer's rated TBW you've consumed.</p>
+            <ul>
+                <li><strong style="color: var(--success);">0–70% (Green):</strong> Excellent — drive is healthy with years of life left</li>
+                <li><strong style="color: var(--warning);">70–90% (Yellow):</strong> Moderate — monitor writes, consider replacement planning</li>
+                <li><strong style="color: var(--danger);">90%+ (Red):</strong> Critical — drive approaching warranty limit, back up data</li>
+            </ul>
+
+            <h3>Estimated Remaining Life</h3>
+            <p>Projected years based on your <strong>actual historical daily write average</strong>. This assumes your usage pattern stays consistent.</p>
+            <ul>
+                <li><strong>&lt; 1 year:</strong> Shows months (e.g., "8 months")</li>
+                <li><strong>1–10 years:</strong> Shows with one decimal (e.g., "4.2 years")</li>
+                <li><strong>&gt; 10 years:</strong> Excellent health — drive will likely obsolete before wearing out</li>
+            </ul>
+
+            <h3>Health Assessment</h3>
+            <p>Text summary based on remaining TBW percentage:</p>
+            <ul>
+                <li>> 80% remaining: "Excellent — Drive is nearly new"</li>
+                <li>> 50% remaining: "Good — Drive has plenty of life left"</li>
+                <li>> 20% remaining: "Moderate — Consider monitoring writes"</li>
+                <li>> 0% remaining: "Low — Drive approaching end of warranty life"</li>
+                <li>≤ 0% remaining: "Critical — Replace drive soon"</li>
+            </ul>
+        </article>
+
+        <article class="guide-card">
+            <h2>How to Calculate Daily Writes Manually</h2>
+            <p>If you want to verify the app's calculation or use the web calculator:</p>
+            <div class="formula-box">
+<strong>Daily Writes (GB/day) = Total Host Writes (GB) ÷ Days Since Purchase</strong>
+
+<strong>Example:</strong>
+• Purchased SSD 365 days ago
+• Total Host Writes (from CrystalDiskInfo): 10,240 GB (10 TB)
+• Daily Writes = 10,240 ÷ 365 = <strong>28 GB/day</strong>
+            </div>
+            <div class="note-box">
+<strong>💡 Pro Tip:</strong> Find your exact purchase date from your email receipt or invoice. For manufacturing date, check CrystalDiskInfo (Power-On Hours ≈ days × 24 for 24/7 use, less for typical use).
+            </div>
+        </article>
+
+        <article class="guide-card">
+            <h2>Finding Total Writes with CrystalDiskInfo</h2>
+            <p><strong>CrystalDiskInfo</strong> is a free, open-source tool that shows detailed SMART data including total host writes.</p>
+            <ol class="step-list">
+                <li><strong>Download</strong> from the official site: <a href="https://crystalmark.info/en/software/crystaldiskinfo/" target="_blank" style="color: var(--accent-light);">crystalmark.info</a> or <a href="https://sourceforge.net/projects/crystaldiskinfo/files/latest/download" target="_blank" style="color: var(--accent-light);">SourceForge direct download</a></li>
+                <li><strong>Install</strong> with default settings</li>
+                <li><strong>Launch as Administrator</strong> (right-click → Run as Administrator)</li>
+                <li><strong>Select your SSD</strong> from the dropdown at top</li>
+                <li><strong>Find "Total Host Writes"</strong> in the SMART attributes list — value shown in GB or TB</li>
+                <li><strong>Note the value</strong> — e.g., <code>Total Host Writes: 24556 GB (24.5 TB)</code></li>
+            </ol>
+            <p>Alternative fields to look for: <code>Total LBAs Written</code>, <code>Host Writes</code>, <code>Data Units Written</code> (NVMe).</p>
+        </article>
+
+        <article class="guide-card">
+            <h2>Running Without Download (Git)</h2>
+            <pre><code>git clone https://github.com/braysonimbambi455/ssd_lifespan_analyzer.git
+cd ssd_lifespan_analyzer
+# Windows (Run as Administrator):
+install_and_run.bat
+# Linux/macOS:
+sudo python3 ssd_analyzer.py</code></pre>
+        </article>
+
+        <article class="guide-card">
+            <h2>Creating a Standalone EXE</h2>
+            <p>Build a single <code>.exe</file> that runs on any Windows PC without Python:</p>
+            <pre><code># Requires Python + PyInstaller
+pip install pyinstaller
+pyinstaller --onefile --name "SSD_Lifespan_Analyzer" --console ssd_analyzer.py</code></pre>
+            <p>Output: <code>dist/SSD_Lifespan_Analyzer.exe</code> — copy anywhere, run as Administrator.</p>
+        </article>
+
+        <div class="cta-section">
+            <a href="download.html" class="btn">⬇ Download Complete Package</a>
+            <p style="margin-top: 16px; color: var(--text-muted);">Includes Python script, Windows installer, launcher, EXE builder, and this guide</p>
+        </div>
+    </main>
+    <footer>
+        <a href="index.html">Home</a> •
+        <a href="calculator.html">Calculator</a> •
+        <a href="download.html">Download</a> •
+        <a href="https://github.com/braysonimbambi455/ssd_lifespan_analyzer" target="_blank">GitHub</a>
+        <p>SSD Lifespan Analyzer • MIT License • No data collected</p>
+    </footer>
+</div>
+</body>
+</html>
