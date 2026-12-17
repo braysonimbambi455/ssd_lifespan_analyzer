@@ -260,20 +260,9 @@
             margin-left: 10px;
         }
 
-        .badge-windows {
-            background: #0078d4;
-            color: white;
-        }
-
-        .badge-linux {
-            background: #fcc624;
-            color: #000;
-        }
-
-        .badge-mac {
-            background: #555555;
-            color: white;
-        }
+        .badge-windows { background: #0078d4; color: white; }
+        .badge-linux   { background: #fcc624; color: #000; }
+        .badge-mac     { background: #555555; color: white; }
 
         .console-area {
             background: #1e1e1e;
@@ -332,6 +321,155 @@
             border-radius: 20px;
             font-size: 0.85em;
         }
+
+        /* ============================================================
+           CALCULATOR STYLES
+           ============================================================ */
+        .calculator-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 0 0 20px 0;
+        }
+
+        .calculator-section h2 {
+            text-align: center;
+            color: #2c5364;
+            margin-bottom: 8px;
+            font-size: 1.8em;
+        }
+
+        .calculator-intro {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+            font-size: 0.95em;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .calculator-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .calculator-inputs label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .calculator-inputs input {
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.2s;
+        }
+
+        .calculator-inputs input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .calculator-results {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-primary {
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .result-big {
+            display: block;
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #666;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+        }
+
+        .result-secondary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 1rem;
+        }
+
+        .result-secondary > div {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .result-secondary span:last-child {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            color: #2c5364;
+        }
+
+        .endurance-bar {
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .endurance-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.35s ease, background-color 0.35s ease;
+        }
+
+        .endurance-fill.safe    { background: linear-gradient(90deg, #22c55e, #4ade80); }
+        .endurance-fill.warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .endurance-fill.danger  { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        .calculator-note {
+            font-size: 0.8rem;
+            color: #888;
+            margin: 0.5rem 0 0;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .calculator-grid { grid-template-columns: 1fr; padding: 20px; }
+            .result-big      { font-size: 2.4rem; }
+            .result-secondary { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -348,8 +486,70 @@
             <span class="repo-stat">Windows/Linux/Mac</span>
         </div>
     </div>
-    
+
     <div class="content">
+
+        <!-- ======================================================
+             INTERACTIVE CALCULATOR (NEW)
+             ====================================================== -->
+        <section class="calculator-section" id="calculator">
+            <h2>🔍 SSD Lifespan Calculator</h2>
+            <p class="calculator-intro">
+                Enter your SSD details below. All calculations happen in your browser —
+                no data is sent anywhere.
+            </p>
+
+            <div class="calculator-grid">
+                <div class="calculator-inputs">
+                    <label for="model">SSD Model</label>
+                    <select id="model">
+                        <option value="">-- Select a model (auto-fills TBW) --</option>
+                    </select>
+
+                    <label for="capacity">SSD Capacity (GB)</label>
+                    <input type="number" id="capacity" value="500" min="1" step="1" />
+
+                    <label for="tbw">Rated TBW (TB)</label>
+                    <input type="number" id="tbw" value="300" min="1" step="1" />
+
+                    <label for="writes">Total Host Writes So Far (GB)</label>
+                    <input type="number" id="writes" value="10240" min="0" step="1" />
+
+                    <label for="days">Days Since Purchase</label>
+                    <input type="number" id="days" value="365" min="1" step="1" />
+                </div>
+
+                <div class="calculator-results" aria-live="polite">
+                    <div class="result-primary">
+                        <span class="result-label">Endurance Used</span>
+                        <span id="usedPercent" class="result-big">—</span>
+                    </div>
+
+                    <div class="result-secondary">
+                        <div>
+                            <span class="result-label">Daily Writes</span>
+                            <span id="dailyWrites">—</span>
+                        </div>
+                        <div>
+                            <span class="result-label">Remaining TBW</span>
+                            <span id="remainingTBW">—</span>
+                        </div>
+                        <div>
+                            <span class="result-label">Estimated Remaining</span>
+                            <span id="remainingLife">—</span>
+                        </div>
+                    </div>
+
+                    <div class="endurance-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                        <div id="enduranceFill" class="endurance-fill"></div>
+                    </div>
+                    <p class="calculator-note">
+                        Calculated as: remaining TBW ÷ (daily writes × 365 ÷ 1024)
+                    </p>
+                </div>
+            </div>
+        </section>
+
         <div class="download-section">
             <h2>Download Complete Package</h2>
             <p>Get all files at once as a ZIP archive directly from GitHub</p>
@@ -409,7 +609,7 @@ sudo python3 ssd_analyzer.py</code></pre>
                 <li><strong>Lifespan</strong> = Remaining TBW ÷ (Daily writes × 365 ÷ 1024)</li>
                 <li><strong>Note:</strong> 1 TB = 1024 GB</li>
             </ul>
-            
+
             <h3 style="margin-top: 20px;">How to Calculate Your Daily Writes</h3>
             <div class="formula-box">
                 <strong>Formula:</strong><br>
@@ -421,7 +621,7 @@ sudo python3 ssd_analyzer.py</code></pre>
             <div class="crystal-note">
                 <strong>Pro Tip:</strong> You can find your SSD's purchase date from your email receipt or by checking the manufacturing date using CrystalDiskInfo. Use this formula to get your actual average daily write usage for more accurate lifespan predictions!
             </div>
-            
+
             <h3 style="margin-top: 20px;">How to Find Your SSD's Total Writes Using CrystalDiskInfo</h3>
             <div class="crystal-note">
                 <strong>CrystalDiskInfo</strong> is a free, open-source tool that shows detailed SMART data including total host writes.
@@ -556,7 +756,6 @@ sudo python3 ssd_analyzer.py</code></pre>
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        // Delay revocation so the browser has time to start the download
         setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
@@ -602,7 +801,7 @@ sudo python3 ssd_analyzer.py</code></pre>
     }
 
     /* =========================================================
-       DOWNLOAD ALL FILES AS ZIP  (FIXED)
+       DOWNLOAD ALL FILES AS ZIP
        ========================================================= */
     async function downloadAllFiles(event) {
         const btn = (event && event.target && event.target.closest)
@@ -621,8 +820,6 @@ sudo python3 ssd_analyzer.py</code></pre>
             const JSZip = await loadJSZip();
             const zip = new JSZip();
 
-            // Fetch all files in parallel. Keep whatever succeeds,
-            // report whatever fails — don't let one 404 kill the whole ZIP.
             const results = await Promise.allSettled(
                 REPO_FILES.map(async file => {
                     const url = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${file.name}`;
@@ -675,19 +872,15 @@ sudo python3 ssd_analyzer.py</code></pre>
     }
 
     /* =========================================================
-       CLIPBOARD with legacy fallback (FIXED)
+       CLIPBOARD with legacy fallback
        ========================================================= */
     async function copyToClipboard(text) {
-        // 1. Modern async API — only works on HTTPS / localhost
         if (navigator.clipboard && window.isSecureContext) {
             try {
                 await navigator.clipboard.writeText(text);
                 return true;
-            } catch (_) {
-                /* fall through to legacy */
-            }
+            } catch (_) { /* fall through */ }
         }
-        // 2. Legacy fallback — works on HTTP and file://
         try {
             const ta = document.createElement('textarea');
             ta.value = text;
@@ -704,7 +897,7 @@ sudo python3 ssd_analyzer.py</code></pre>
     }
 
     /* =========================================================
-       COPY GIT CLONE COMMAND  (FIXED)
+       COPY GIT CLONE COMMAND
        ========================================================= */
     async function cloneWithGit() {
         const command = `git clone https://github.com/${REPO_OWNER}/${REPO_NAME}.git`;
@@ -723,7 +916,7 @@ sudo python3 ssd_analyzer.py</code></pre>
     }
 
     /* =========================================================
-       COPY FULL SETUP COMMANDS  (FIXED)
+       COPY FULL SETUP COMMANDS
        ========================================================= */
     async function copyGitCommand() {
         const commands =
@@ -789,6 +982,117 @@ sudo python3 ssd_analyzer.py`;
     addConsoleMessage(`Then extract and run install_and_run.bat as Administrator`, 'info');
     addConsoleMessage(`Or visit: https://github.com/${REPO_OWNER}/${REPO_NAME}`, 'info');
     addConsoleMessage(`Use CrystalDiskInfo to find your SSD's total writes: https://crystalmark.info/`, 'info');
+</script>
+
+<!-- =========================================================
+     INTERACTIVE CALCULATOR LOGIC (NEW)
+     ========================================================= -->
+<script>
+(function () {
+    // --- TBW Database (from ssd_analyzer.py) ---
+    const TBW_DB = {
+        "Samsung 870 EVO": 600, "Samsung 860 EVO": 600, "Samsung 970 EVO": 600,
+        "Samsung 980 Pro": 600, "Samsung 990 Pro": 1200, "Samsung 850 EVO": 300,
+        "WD Blue": 400, "WD Black SN770": 600, "WD Black SN850": 700,
+        "Crucial MX500": 360, "Crucial P3": 440, "Crucial P5": 600,
+        "Kingston A400": 160, "Kingston KC3000": 800, "Kingston Fury": 1000,
+        "Seagate FireCuda 520": 800, "SK Hynix Gold P31": 750,
+        "Intel 660p": 400, "Intel 670p": 600, "Sabrent Rocket": 700,
+        "Corsair MP600": 900, "TeamGroup MP33": 400, "PNY CS900": 200,
+    };
+
+    // --- Grab elements ---
+    const modelEl         = document.getElementById('model');
+    const capacityEl      = document.getElementById('capacity');
+    const tbwEl           = document.getElementById('tbw');
+    const writesEl        = document.getElementById('writes');
+    const daysEl          = document.getElementById('days');
+
+    const usedPercentEl   = document.getElementById('usedPercent');
+    const dailyWritesEl   = document.getElementById('dailyWrites');
+    const remainingTBWEl  = document.getElementById('remainingTBW');
+    const remainingLifeEl = document.getElementById('remainingLife');
+    const enduranceFill   = document.getElementById('enduranceFill');
+
+    if (!capacityEl) return; // Calculator not present on page — bail safely
+
+    // --- Calculation ---
+    function calculate() {
+        // Read inputs (fallback to defaults if empty / invalid)
+        const ratedTBW    = parseFloat(tbwEl.value)   || 300;   // TB
+        const totalWrites = parseFloat(writesEl.value) || 0;    // GB
+        const days        = parseFloat(daysEl.value)   || 1;    // days
+
+        // Convert total writes to TB
+        const writesTB = totalWrites / 1024;
+
+        // Average daily writes in GB/day
+        const dailyWrites = totalWrites / days;
+
+        // Remaining TBW (clamp at zero)
+        const remainingTBW = Math.max(0, ratedTBW - writesTB);
+
+        // Endurance used %  (clamped 0–100 for display)
+        const rawUsedPercent = ratedTBW > 0 ? (writesTB / ratedTBW) * 100 : 0;
+        const usedPercent    = Math.min(100, Math.max(0, rawUsedPercent));
+
+        // Estimated remaining life in years
+        //   dailyWrites (GB)  * 365  / 1024 = TB/year
+        const dailyTB = dailyWrites / 1024;
+        const remainingYears = dailyTB > 0
+            ? remainingTBW / (dailyTB * 365)
+            : Infinity;
+
+        // --- Update UI ---
+        usedPercentEl.textContent   = usedPercent.toFixed(1) + '%';
+        dailyWritesEl.textContent   = dailyWrites.toFixed(2) + ' GB/day';
+        remainingTBWEl.textContent  = remainingTBW.toFixed(2) + ' TB';
+
+        if (!isFinite(remainingYears) || remainingYears > 100) {
+            remainingLifeEl.textContent = '—';
+        } else if (remainingYears < 1) {
+            remainingLifeEl.textContent = Math.max(0, Math.round(remainingYears * 12)) + ' months';
+        } else {
+            remainingLifeEl.textContent = remainingYears.toFixed(1) + ' years';
+        }
+
+        // Endurance bar
+        enduranceFill.style.width = usedPercent + '%';
+
+        // Colour coding
+        enduranceFill.classList.remove('safe', 'warning', 'danger');
+        if (usedPercent < 70) {
+            enduranceFill.classList.add('safe');
+        } else if (usedPercent < 90) {
+            enduranceFill.classList.add('warning');
+        } else {
+            enduranceFill.classList.add('danger');
+        }
+    }
+
+    // --- Populate model dropdown ---
+    Object.keys(TBW_DB).sort().forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        modelEl.appendChild(opt);
+    });
+
+    // --- Wire up events ---
+    [modelEl, capacityEl, tbwEl, writesEl, daysEl].forEach(el => {
+        if (el) el.addEventListener('input', calculate);
+    });
+
+    // Model change auto-fills TBW
+    modelEl.addEventListener('change', () => {
+        const tbw = TBW_DB[modelEl.value];
+        if (tbw) tbwEl.value = tbw;
+        calculate();
+    });
+
+    // Initial calculation on page load
+    calculate();
+})();
 </script>
 </body>
 </html>
