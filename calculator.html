@@ -139,6 +139,7 @@
         .endurance-fill.warning { background: linear-gradient(90deg, var(--warning), #fbbf24); }
         .endurance-fill.danger { background: linear-gradient(90deg, var(--danger), #f87171); }
         .calc-note { font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 12px; font-family: 'JetBrains Mono', monospace; }
+        .calc-warning { margin-top: 16px; padding: 16px 20px; background: linear-gradient(135deg, rgba(217,119,6,0.15), rgba(217,119,6,0.08)); border: 1px solid rgba(217,119,6,0.3); border-left: 4px solid var(--warning); border-radius: var(--radius-sm); color: var(--text); font-size: 0.9rem; line-height: 1.6; }
         .cta-banner { margin-top: 48px; max-width: 960px; margin-left: auto; margin-right: auto; }
         .cta-card { background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(124,58,237,0.05)); border: 1px solid rgba(79,70,229,0.2); border-radius: var(--radius); padding: 40px; text-align: center; }
         .cta-card h3 { font-size: 1.35rem; font-weight: 700; margin-bottom: 10px; }
@@ -266,6 +267,10 @@
                         </div>
                     </div>
 
+                    <div id="warningEl" class="calc-warning" style="display: none;">
+                        <strong>⚠️ Note:</strong> <span id="warningText"></span>
+                    </div>
+
                     <p class="calc-note">Calculated as: remaining TBW ÷ (daily writes × 365 ÷ 1024)</p>
                 </div>
             </div>
@@ -376,6 +381,8 @@
     const remainingTBWEl = document.getElementById('remainingTBW');
     const remainingLifeEl = document.getElementById('remainingLife');
     const enduranceFill = document.getElementById('enduranceFill');
+    const warningEl = document.getElementById('warningEl');
+    const warningText = document.getElementById('warningText');
 
     Object.keys(TBW_DB).sort().forEach(name => {
         const opt = document.createElement('option');
@@ -408,6 +415,13 @@
             remainingLifeEl.textContent = Math.max(0, Math.round(remainingYears * 12)) + ' months';
         } else {
             remainingLifeEl.textContent = remainingYears.toFixed(1) + ' years';
+        }
+
+        if (remainingYears > 10) {
+            warningEl.style.display = 'block';
+            warningText.textContent = 'Very high remaining life (' + remainingYears.toFixed(1) + ' years) based on TBW alone. SSDs can still fail from other causes (controller wear, firmware, heat, power loss). Treat this as a lower bound on endurance, not a guarantee.';
+        } else {
+            warningEl.style.display = 'none';
         }
 
         enduranceFill.style.width = usedPercent + '%';
