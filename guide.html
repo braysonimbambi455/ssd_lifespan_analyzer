@@ -213,15 +213,62 @@
 
         <article class="guide-card">
             <h2>Quick Start (5 Steps)</h2>
+            <div class="note-box">
+                <strong>⚠️ Important:</strong> Only run the files you downloaded from this repository or GitHub. Do not run any .exe, .bat, or .py file from an untrusted source. The real files are:
+                <ul style="margin-top: 10px; margin-left: 24px;">
+                    <li><code>ssd_analyzer.py</code> — the main Python script</li>
+                    <li><code>install_and_run.bat</code> — Windows one-click installer (run as Administrator)</li>
+                    <li><code>run_ssd_analyzer.bat</code> — Windows launcher (no install needed)</li>
+                    <li><code>build_exe.bat</code> — builds a standalone EXE</li>
+                </ul>
+            </div>
             <ol class="step-list">
-                <li><strong>Download</strong> all files using the button below (or clone the repository)</li>
-                <li><strong>Extract</strong> the ZIP to a folder (e.g., <code>C:\SSD_Analyzer</code>)</li>
-                <li><strong>Right-click</strong> <code>install_and_run.bat</code> → <strong>Run as Administrator</strong></li>
-                <li><strong>Run</strong> <code>ssd_analyzer.py</code> and follow the on-screen prompts — the app will <strong>auto-read your SSD's SMART data</strong> (total writes, wear %, temperature)</li>
-                <li><strong>View</strong> your SSD lifespan results instantly!</li>
+                <li><strong>Download</strong> the complete package ZIP from the Download page, or clone the repository.</li>
+                <li><strong>Extract</strong> the ZIP to a folder (e.g., <code>C:\SSD_Analyzer</code>). Keep all files together in the same folder.</li>
+                <li><strong>Right-click</strong> <code>install_and_run.bat</code> → <strong>Run as Administrator</strong>. This installs Python dependencies and launches the analyzer.</li>
+                <li><strong>Follow the prompts</strong> — the app will auto-read your SSD's SMART data (total writes, wear %, temperature) via Windows WMI or smartctl.</li>
+                <li><strong>View</strong> your SSD lifespan results and optionally save a timestamped report.</li>
             </ol>
             <div style="text-align: center; margin-top: 24px;">
                 <a href="download.html" class="btn">⬇ Download Complete Package</a>
+            </div>
+        </article>
+
+        <article class="guide-card">
+            <h2>Which File Should I Run?</h2>
+            <p>Each file has a specific purpose. Running the wrong one may cause errors or fail to analyze your drive.</p>
+            <div class="requirements-grid">
+                <div class="req-item">
+                    <div class="req-icon">⚙️</div>
+                    <div class="req-content">
+                        <strong>install_and_run.bat</strong>
+                        <span>First-time setup on Windows. Installs Python packages, optional smartmontools, then runs the analyzer. <strong>Must run as Administrator.</strong></span>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-icon">🚀</div>
+                    <div class="req-content">
+                        <strong>run_ssd_analyzer.bat</strong>
+                        <span>Launcher if Python is already installed. Lets you browse to or drag-and-drop <code>ssd_analyzer.py</code> from any location. No Admin needed.</span>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-icon">📦</div>
+                    <div class="req-content">
+                        <strong>build_exe.bat</strong>
+                        <span>Builds a standalone <code>.exe</code> with PyInstaller. Use this to create a portable version that runs without Python. Outputs to <code>dist\SSD_Lifespan_Analyzer.exe</code>.</span>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-icon">🐍</div>
+                    <div class="req-content">
+                        <strong>ssd_analyzer.py</strong>
+                        <span>The actual analyzer. Run directly with <code>python ssd_analyzer.py</code> if you don't want to use the .bat wrappers.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="note-box">
+                <strong>⚠️ Do NOT run:</strong> Any file named differently from the list above, or any file sent to you outside this repository. Always verify you're running <code>ssd_analyzer.py</code> (the real script) and not a look-alike with a similar name.
             </div>
         </article>
 
@@ -232,59 +279,61 @@
                     <div class="req-icon">🪟</div>
                     <div class="req-content">
                         <strong>Windows 10/11</strong>
-                        <span>Best support — auto-SMART via native WMI (no extra tools needed)</span>
+                        <span>Best support — auto-SMART via native WMI (no extra tools needed). smartmontools optional for NVMe.</span>
                     </div>
                 </div>
                 <div class="req-item">
                     <div class="req-icon">🐧</div>
                     <div class="req-content">
                         <strong>macOS / Linux</strong>
-                        <span>Requires Python 3.7+ and <code>smartctl</code> (from smartmontools)</span>
+                        <span>Requires Python 3.7+ and <code>smartctl</code> (from smartmontools). Run with <code>sudo</code> for drive access.</span>
                     </div>
                 </div>
                 <div class="req-item">
                     <div class="req-icon">🐍</div>
                     <div class="req-content">
                         <strong>Python 3.7+</strong>
-                        <span>Required if not using the pre-built standalone EXE</span>
+                        <span>Required if not using the pre-built standalone EXE. Check "Add Python to PATH" during install.</span>
                     </div>
                 </div>
                 <div class="req-item">
                     <div class="req-icon">🔐</div>
                     <div class="req-content">
                         <strong>Admin / Sudo</strong>
-                        <span>Required to read SMART data from physical drives</span>
+                        <span>Required to read SMART data from physical drives. On Windows, right-click → Run as Administrator.</span>
                     </div>
                 </div>
                 <div class="req-item">
                     <div class="req-icon">🔧</div>
                     <div class="req-content">
                         <strong>smartmontools (optional)</strong>
-                        <span>Enhances auto-detection on all platforms — install via <code>choco</code>, <code>winget</code>, <code>brew</code>, or <code>apt</code></span>
+                        <span>Enhances auto-detection on all platforms — install via <code>choco</code>, <code>winget</code>, <code>brew</code>, or <code>apt</code>.</span>
                     </div>
                 </div>
             </div>
         </article>
 
         <article class="guide-card">
-            <h2>How It Works</h2>
-            <p>The app calculates remaining lifespan using this formula:</p>
-            <div class="formula-box">
-<strong>Remaining Years = Remaining TBW ÷ (Daily Writes GB × 365 ÷ 1024)</strong>
-
-Where:
-• <strong>Remaining TBW</strong> = Rated TBW − Total Host Writes (from SMART)
-• <strong>Daily Writes</strong> = Total Host Writes ÷ Days Since Purchase
-• <strong>1 TB = 1024 GB</strong> (binary, not decimal)
-            </div>
+            <h2>How Health Checking Works</h2>
+            <p>The app checks your SSD's health by reading <strong>SMART (Self-Monitoring, Analysis and Reporting Technology)</strong> data directly from the drive. It does not write to or modify your drive — it only reads.</p>
             <p>The app automatically:</p>
             <ul>
-                <li>Detects your SSD model and capacity</li>
-                <li>Looks up the rated TBW from a built-in database (24 popular models)</li>
-                <li>Reads <code>Total_LBAs_Written</code> (SMART attribute 241) via WMI or <code>smartctl</code></li>
-                <li>Reads Media Wear Indicator (attribute 233/177), Temperature (194), Power-On Hours (9)</li>
+                <li>Detects your SSD model and capacity via Windows WMI</li>
+                <li>Reads <strong>Total_LBAs_Written</strong> (SMART attribute 241) to calculate total data written</li>
+                <li>Reads <strong>Media Wear Indicator</strong> (attribute 233/177) for wear % used</li>
+                <li>Reads <strong>Temperature</strong> (attribute 194) and <strong>Power-On Hours</strong> (attribute 9)</li>
+                <li>Looks up the rated TBW from a built-in database (32 popular models)</li>
                 <li>Calculates daily write average and projects remaining years</li>
+                <li>Gives a health assessment: Excellent / Good / Moderate / Low / Critical</li>
             </ul>
+            <div class="formula-box">
+                <strong>Remaining Years = Remaining TBW ÷ (Daily Writes GB × 365 ÷ 1024)</strong>
+
+                Where:
+                • <strong>Remaining TBW</strong> = Rated TBW − Total Host Writes (from SMART)
+                • <strong>Daily Writes</strong> = Total Host Writes ÷ Days Since Purchase
+                • <strong>1 TB = 1024 GB</strong> (binary, not decimal)
+            </div>
         </article>
 
         <article class="guide-card">
@@ -297,14 +346,6 @@ Where:
                 <li><strong style="color: var(--danger);">90%+ (Red):</strong> Critical — drive approaching warranty limit, back up data</li>
             </ul>
 
-            <h3>Estimated Remaining Life</h3>
-            <p>Projected years based on your <strong>actual historical daily write average</strong>. This assumes your usage pattern stays consistent.</p>
-            <ul>
-                <li><strong>&lt; 1 year:</strong> Shows months (e.g., "8 months")</li>
-                <li><strong>1–10 years:</strong> Shows with one decimal (e.g., "4.2 years")</li>
-                <li><strong>&gt; 10 years:</strong> Excellent health — drive will likely obsolete before wearing out</li>
-            </ul>
-
             <h3>Health Assessment</h3>
             <p>Text summary based on remaining TBW percentage:</p>
             <ul>
@@ -314,21 +355,29 @@ Where:
                 <li>> 0% remaining: "Low — Drive approaching end of warranty life"</li>
                 <li>≤ 0% remaining: "Critical — Replace drive soon"</li>
             </ul>
+
+            <h3>Estimated Remaining Life</h3>
+            <p>Projected years based on your <strong>actual historical daily write average</strong>. This assumes your usage pattern stays consistent.</p>
+            <ul>
+                <li><strong>&lt; 1 year:</strong> Shows months (e.g., "8 months")</li>
+                <li><strong>1–10 years:</strong> Shows with one decimal (e.g., "4.2 years")</li>
+                <li><strong>&gt; 10 years:</strong> Excellent health — drive will likely obsolete before wearing out</li>
+            </ul>
         </article>
 
         <article class="guide-card">
             <h2>How to Calculate Daily Writes Manually</h2>
             <p>If you want to verify the app's calculation or use the web calculator:</p>
             <div class="formula-box">
-<strong>Daily Writes (GB/day) = Total Host Writes (GB) ÷ Days Since Purchase</strong>
+                <strong>Daily Writes (GB/day) = Total Host Writes (GB) ÷ Days Since Purchase</strong>
 
-<strong>Example:</strong>
-• Purchased SSD 365 days ago
-• Total Host Writes (from CrystalDiskInfo): 10,240 GB (10 TB)
-• Daily Writes = 10,240 ÷ 365 = <strong>28 GB/day</strong>
+                <strong>Example:</strong>
+                • Purchased SSD 365 days ago
+                • Total Host Writes (from CrystalDiskInfo): 10,240 GB (10 TB)
+                • Daily Writes = 10,240 ÷ 365 = <strong>28 GB/day</strong>
             </div>
             <div class="note-box">
-<strong>💡 Pro Tip:</strong> Find your exact purchase date from your email receipt or invoice. For manufacturing date, check CrystalDiskInfo (Power-On Hours ≈ days × 24 for 24/7 use, less for typical use).
+                <strong>💡 Pro Tip:</strong> Find your exact purchase date from your email receipt or invoice. For manufacturing date, check CrystalDiskInfo (Power-On Hours ≈ days × 24 for 24/7 use, less for typical use).
             </div>
         </article>
 
@@ -365,8 +414,11 @@ Where:
             <p style="color: var(--text-muted); margin-bottom: 16px;">Build a single <code>.exe</code> that runs on any Windows PC without Python installed:</p>
             <pre class="code-block"><code><span class="code-comment"># Requires Python + PyInstaller</span>
 <span class="code-command">pip install</span> pyinstaller
-<span class="code-command">pyinstaller</span> <span class="code-flag">--onefile</span> <span class="code-flag">--name</span> <span class="code-string">"SSD_Lifespan_Analyzer"</span> <span class="code-flag">--console</span> ssd_analyzer.py</code></pre>
-            <p style="margin-top: 16px;"><strong>Output:</strong> <code>dist/SSD_Lifespan_Analyzer.exe</code> — copy anywhere, run as Administrator.</p>
+<span class="code-command">pyinstaller</span> <span class="code-flag">--onefile</span> <span class="code-flag">--name</span> <span class="code-string">"SSD_Lifespan_Analyzer"</span> <span class="code-flag">--console</span> <span class="code-flag">--noconfirm</span> ssd_analyzer.py</code></pre>
+            <p style="margin-top: 16px;"><strong>Output:</strong> <code>dist\SSD_Lifespan_Analyzer.exe</code> — copy anywhere, run as Administrator.</p>
+            <div class="note-box">
+                <strong>⚠️ SmartScreen:</strong> Standalone EXEs built with PyInstaller may trigger Windows SmartScreen warnings on first run. This is normal for unsigned executables. Click "More info" → "Run anyway" if you built it yourself from this source code.
+            </div>
         </article>
 
         <div class="cta-section">

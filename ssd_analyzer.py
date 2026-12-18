@@ -208,34 +208,58 @@ def get_ssd_info() -> Dict:
     
     return ssd_info
 
-# TBW Database
+# TBW Database — per-TB endurance ratings from manufacturer datasheets
+# TBW scales linearly with capacity: total_tbw = per_tb * capacity_tb
 TBW_DB = {
-    "SAMSUNG 870 EVO": 600, "SAMSUNG 860 EVO": 600, "SAMSUNG 970 EVO": 600,
-    "SAMSUNG 980 PRO": 600, "SAMSUNG 990 PRO": 1200, "SAMSUNG 850 EVO": 300,
-    "WD BLUE": 400, "WD BLACK SN770": 600, "WD BLACK SN850": 700,
-    "CRUCIAL MX500": 360, "CRUCIAL P3": 440, "CRUCIAL P5": 600,
-    "KINGSTON A400": 160, "KINGSTON KC3000": 800, "KINGSTON FURY": 1000,
-    "SEAGATE FIRECUDA 520": 800, "SK HYNIX GOLD P31": 750,
-    "INTEL 660P": 400, "INTEL 670P": 600, "SABRENT ROCKET": 700,
-    "CORSAIR MP600": 900, "TEAMGROUP MP33": 400, "PNY CS900": 200,
+    # Newer drives (2023-2025)
+    "SAMSUNG 9100 PRO": {"per_tb": 600, "capacities": [1000, 2000, 4000, 8000]},
+    "WD BLACK SN850X": {"per_tb": 600, "capacities": [1000, 2000, 4000, 8000]},
+    "CRUCIAL T700": {"per_tb": 600, "capacities": [1000, 2000, 4000]},
+    "KINGSTON KC3000": {"per_tb": 800, "capacities": [512, 1000, 2000, 4000]},
+    # Established models
+    "SAMSUNG 870 EVO": {"per_tb": 600, "capacities": [250, 500, 1000, 2000, 4000]},
+    "SAMSUNG 860 EVO": {"per_tb": 600, "capacities": [250, 500, 1000, 2000, 4000]},
+    "SAMSUNG 970 EVO": {"per_tb": 600, "capacities": [250, 500, 1000, 2000]},
+    "SAMSUNG 980 PRO": {"per_tb": 600, "capacities": [250, 500, 1000, 2000]},
+    "SAMSUNG 990 PRO": {"per_tb": 600, "capacities": [250, 500, 1000, 2000, 4000]},
+    "SAMSUNG 850 EVO": {"per_tb": 600, "capacities": [120, 250, 500, 1000, 2000]},
+    "WD BLUE": {"per_tb": 400, "capacities": [250, 500, 1000, 2000]},
+    "WD BLACK SN770": {"per_tb": 600, "capacities": [250, 500, 1000, 2000]},
+    "WD BLACK SN850": {"per_tb": 700, "capacities": [500, 1000, 2000]},
+    "CRUCIAL MX500": {"per_tb": 360, "capacities": [250, 500, 1000, 2000]},
+    "CRUCIAL P3": {"per_tb": 440, "capacities": [500, 1000, 2000]},
+    "CRUCIAL P5": {"per_tb": 600, "capacities": [500, 1000, 2000]},
+    "KINGSTON A400": {"per_tb": 500, "capacities": [120, 240, 480, 960]},
+    "KINGSTON FURY": {"per_tb": 1000, "capacities": [500, 1000, 2000]},
+    "SEAGATE FIRECUDA 520": {"per_tb": 800, "capacities": [500, 1000, 2000]},
+    "SK HYNIX GOLD P31": {"per_tb": 750, "capacities": [500, 1000, 2000]},
+    "INTEL 660P": {"per_tb": 400, "capacities": [512, 1024, 2048]},
+    "INTEL 670P": {"per_tb": 600, "capacities": [500, 1000, 2000]},
+    "SABRENT ROCKET": {"per_tb": 700, "capacities": [500, 1000, 2000]},
+    "CORSAIR MP600": {"per_tb": 900, "capacities": [500, 1000, 2000, 4000]},
+    "TEAMGROUP MP33": {"per_tb": 400, "capacities": [500, 1000, 2000]},
+    "PNY CS900": {"per_tb": 200, "capacities": [120, 240, 480, 960]},
 }
 
 def get_tbw(model: str, size_gb: float = 0) -> float:
-    """Get TBW rating from database or estimate"""
+    """Get TBW rating from database using per-TB scaling, or estimate by capacity."""
     model_upper = model.upper()
-    
-    for key, tbw in TBW_DB.items():
+
+    for key, info in TBW_DB.items():
         if key in model_upper:
-            return tbw
-    
-    # Estimate by capacity
+            per_tb = info["per_tb"]
+            if size_gb > 0:
+                return per_tb * size_gb / 1000
+            return per_tb * 1000 / 1000  # default to 1 TB baseline
+
+    # Estimate by capacity if model not found
     if size_gb > 0:
         if size_gb <= 256: return 150
         elif size_gb <= 512: return 300
         elif size_gb <= 1024: return 600
         elif size_gb <= 2048: return 1200
         else: return 2400
-    
+
     # Default fallback
     return 300
 

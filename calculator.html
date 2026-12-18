@@ -216,8 +216,16 @@
 
                 <div class="input-group">
                     <label for="capacity">SSD Capacity (GB)</label>
-                    <input type="number" id="capacity" value="500" min="1" step="1" />
-                    <span class="input-hint">Usable capacity as shown in Windows (e.g., 500, 1000, 2000)</span>
+                    <select id="capacity">
+                        <option value="500">500 GB</option>
+                        <option value="1000">1 TB</option>
+                        <option value="2000">2 TB</option>
+                        <option value="4000">4 TB</option>
+                        <option value="8000">8 TB</option>
+                        <option value="custom">Custom…</option>
+                    </select>
+                    <input type="number" id="capacityCustom" value="500" min="1" step="1" style="display:none; margin-top:8px;" />
+                    <span class="input-hint">Auto-scales TBW based on model endurance rating</span>
                 </div>
 
                 <div class="input-group">
@@ -360,18 +368,39 @@
 
     // Calculator logic
     const TBW_DB = {
-        "Samsung 870 EVO": 600, "Samsung 860 EVO": 600, "Samsung 970 EVO": 600,
-        "Samsung 980 Pro": 600, "Samsung 990 Pro": 1200, "Samsung 850 EVO": 300,
-        "WD Blue": 400, "WD Black SN770": 600, "WD Black SN850": 700,
-        "Crucial MX500": 360, "Crucial P3": 440, "Crucial P5": 600,
-        "Kingston A400": 160, "Kingston KC3000": 800, "Kingston Fury": 1000,
-        "Seagate FireCuda 520": 800, "SK Hynix Gold P31": 750,
-        "Intel 660p": 400, "Intel 670p": 600, "Sabrent Rocket": 700,
-        "Corsair MP600": 900, "TeamGroup MP33": 400, "PNY CS900": 200,
+        // Newer drives (2023-2025) — per-TB endurance from manufacturer datasheets
+        "Samsung 9100 PRO": { perTB: 600, capacities: [1000, 2000, 4000, 8000] },
+        "WD Black SN850X": { perTB: 600, capacities: [1000, 2000, 4000, 8000] },
+        "Crucial T700": { perTB: 600, capacities: [1000, 2000, 4000] },
+        "Kingston KC3000": { perTB: 800, capacities: [512, 1000, 2000, 4000] },
+        // Established models — per-TB ratings (TBW scales linearly with capacity)
+        "Samsung 870 EVO": { perTB: 600, capacities: [250, 500, 1000, 2000, 4000] },
+        "Samsung 860 EVO": { perTB: 600, capacities: [250, 500, 1000, 2000, 4000] },
+        "Samsung 970 EVO": { perTB: 600, capacities: [250, 500, 1000, 2000] },
+        "Samsung 980 Pro": { perTB: 600, capacities: [250, 500, 1000, 2000] },
+        "Samsung 990 Pro": { perTB: 600, capacities: [250, 500, 1000, 2000, 4000] },
+        "Samsung 850 EVO": { perTB: 600, capacities: [120, 250, 500, 1000, 2000] },
+        "WD Blue": { perTB: 400, capacities: [250, 500, 1000, 2000] },
+        "WD Black SN770": { perTB: 600, capacities: [250, 500, 1000, 2000] },
+        "WD Black SN850": { perTB: 700, capacities: [500, 1000, 2000] },
+        "Crucial MX500": { perTB: 360, capacities: [250, 500, 1000, 2000] },
+        "Crucial P3": { perTB: 440, capacities: [500, 1000, 2000] },
+        "Crucial P5": { perTB: 600, capacities: [500, 1000, 2000] },
+        "Kingston A400": { perTB: 500, capacities: [120, 240, 480, 960] },
+        "Kingston Fury": { perTB: 1000, capacities: [500, 1000, 2000] },
+        "Seagate FireCuda 520": { perTB: 800, capacities: [500, 1000, 2000] },
+        "SK Hynix Gold P31": { perTB: 750, capacities: [500, 1000, 2000] },
+        "Intel 660p": { perTB: 400, capacities: [512, 1024, 2048] },
+        "Intel 670p": { perTB: 600, capacities: [500, 1000, 2000] },
+        "Sabrent Rocket": { perTB: 700, capacities: [500, 1000, 2000] },
+        "Corsair MP600": { perTB: 900, capacities: [500, 1000, 2000, 4000] },
+        "TeamGroup MP33": { perTB: 400, capacities: [500, 1000, 2000] },
+        "PNY CS900": { perTB: 200, capacities: [120, 240, 480, 960] },
     };
 
     const modelEl = document.getElementById('model');
     const capacityEl = document.getElementById('capacity');
+    const capacityCustomEl = document.getElementById('capacityCustom');
     const tbwEl = document.getElementById('tbw');
     const writesEl = document.getElementById('writes');
     const daysEl = document.getElementById('days');
@@ -431,13 +460,56 @@
         else enduranceFill.classList.add('danger');
     }
 
-    modelEl.addEventListener('change', () => {
-        const tbw = TBW_DB[modelEl.value];
-        if (tbw) tbwEl.value = tbw;
+    function getEffectiveCapacity() {
+        if (capacityEl.value === 'custom') {
+            return parseFloat(capacityCustomEl.value) || 0;
+        }
+        return parseFloat(capacityEl.value) || 0;
+    }
+
+    function populateCapacities() {
+        const info = TBW_DB[modelEl.value];
+        capacityEl.innerHTML = '';
+        if (info) {
+            info.capacities.forEach(cap => {
+                const opt = document.createElement('option');
+                opt.value = cap;
+                opt.textContent = cap >= 1000 ? (cap / 1000) + ' TB' : cap + ' GB';
+                capacityEl.appendChild(opt);
+            });
+        }
+        const customOpt = document.createElement('option');
+        customOpt.value = 'custom';
+        customOpt.textContent = 'Custom…';
+        capacityEl.appendChild(customOpt);
+        capacityCustomEl.style.display = 'none';
+        updateTBWFromCapacity();
+    }
+
+    function updateTBWFromCapacity() {
+        const info = TBW_DB[modelEl.value];
+        const cap = getEffectiveCapacity();
+        if (info && cap > 0) {
+            tbwEl.value = Math.round(info.perTB * cap / 1000);
+        }
         calculate();
+    }
+
+    modelEl.addEventListener('change', () => {
+        populateCapacities();
     });
 
-    [modelEl, capacityEl, tbwEl, writesEl, daysEl].forEach(el => {
+    capacityEl.addEventListener('change', () => {
+        capacityCustomEl.style.display = capacityEl.value === 'custom' ? 'block' : 'none';
+        updateTBWFromCapacity();
+    });
+
+    capacityCustomEl.addEventListener('input', () => {
+        updateTBWFromCapacity();
+    });
+
+    tbwEl.addEventListener('input', calculate);
+    [writesEl, daysEl].forEach(el => {
         if (el) el.addEventListener('input', calculate);
     });
 
