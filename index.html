@@ -155,6 +155,53 @@
         .terminal-warning { color: #f59e0b; }
         .terminal-info { color: #94a3b8; }
         .terminal-value { color: #fbbf24; font-weight: 600; }
+        
+        /* How It Works */
+        .how-it-works { margin-top: 80px; }
+        .section-header { text-align: center; max-width: 640px; margin: 0 auto 40px; }
+        .section-header h2 { font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 800; margin-bottom: 12px; letter-spacing: -0.02em; }
+        .section-header p { color: var(--text-muted); font-size: 1.05rem; }
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+        .step-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; transition: var(--transition); position: relative; }
+        .step-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow); }
+        .step-number { width: 56px; height: 56px; background: linear-gradient(135deg, var(--accent), #7c3aed); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: white; margin-bottom: 20px; box-shadow: 0 4px 16px var(--accent-glow); }
+        .step-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+        .step-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+        
+        /* Comparison Table */
+        .comparison-section { margin-top: 80px; }
+        .comparison-table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+        .comparison-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+        .comparison-table th, .comparison-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .comparison-table th:first-child, .comparison-table td:first-child { font-weight: 600; }
+        .comparison-table thead th { background: var(--bg); color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .comparison-table tbody tr:last-child td { border-bottom: none; }
+        .comparison-table tbody tr:hover { background: var(--card-hover); }
+        .comparison-table .highlight-col { background: rgba(79,70,229,0.08); }
+        .comparison-table .highlight-col:first-child { border-radius: 0; }
+        .comparison-table .yes { color: var(--success); font-weight: 600; }
+        .comparison-table .no { color: var(--danger); }
+        
+        /* FAQ Accordion */
+        .faq-section { margin-top: 80px; }
+        .faq-list { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+        .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; transition: var(--transition); }
+        .faq-item:hover { border-color: var(--accent); }
+        .faq-item.active { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+        .faq-question { width: 100%; background: none; border: none; padding: 20px 24px; text-align: left; font-size: 1rem; font-weight: 600; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: 'Inter', system-ui, sans-serif; transition: var(--transition); }
+        .faq-question:hover { color: var(--accent); }
+        .faq-icon { flex-shrink: 0; width: 24px; height: 24px; color: var(--accent); transition: transform var(--transition); }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .faq-item.active .faq-answer { max-height: 400px; }
+        .faq-answer p { padding: 0 24px 20px; color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; }
+        
+        /* CTA Banner */
+        .cta-banner { margin-top: 80px; background: linear-gradient(135deg, var(--accent), #7c3aed); border-radius: var(--radius); padding: 60px 40px; text-align: center; color: white; box-shadow: 0 20px 60px -20px var(--accent-glow); }
+        .cta-banner h2 { font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 800; margin-bottom: 12px; letter-spacing: -0.02em; }
+        .cta-banner p { opacity: 0.9; font-size: 1.1rem; margin-bottom: 28px; max-width: 560px; margin-left: auto; margin-right: auto; }
+        .cta-banner .btn { background: white; color: var(--accent); }
+        .cta-banner .btn:hover { background: #f1f5f9; }
         footer { padding: 48px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.85rem; }
         footer a { color: var(--accent-light); text-decoration: none; }
         footer a:hover { text-decoration: underline; }
@@ -280,6 +327,130 @@
                 </div>
             </div>
         </section>
+
+        <!-- How It Works -->
+        <section class="how-it-works">
+            <div class="section-header">
+                <h2>How It Works</h2>
+                <p>Three simple steps to know exactly how much life your SSD has left.</p>
+            </div>
+            <div class="steps-grid">
+                <article class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Auto-Detect Your Drive</h3>
+                    <p>The tool scans your system via Windows WMI or smartctl and identifies your SSD model, capacity, and firmware. No manual lookup required.</p>
+                </article>
+                <article class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Read SMART Data</h3>
+                    <p>It pulls Total Host Writes, Media Wear Indicator, Temperature, and Power-On Hours directly from the drive's SMART attributes in real time.</p>
+                </article>
+                <article class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Calculate Remaining Life</h3>
+                    <p>Using the manufacturer's rated TBW and your actual daily write pattern, it calculates remaining years, endurance used %, and a health status badge.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Comparison Table -->
+        <section class="comparison-section">
+            <div class="section-header">
+                <h2>How We Compare</h2>
+                <p>Why SSD Lifespan Analyzer beats the alternatives for quick, accurate lifespan estimates.</p>
+            </div>
+            <div class="comparison-table-wrapper">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>SSD Lifespan Analyzer</th>
+                            <th>CrystalDiskInfo</th>
+                            <th>Manufacturer Tools</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Lifespan estimate in years</td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="no">❌ No</td>
+                            <td class="no">❌ No</td>
+                        </tr>
+                        <tr>
+                            <td>Cross-platform (Win/Linux/macOS)</td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="yes">✅ Windows</td>
+                            <td class="no">❌ Brand-specific</td>
+                        </tr>
+                        <tr>
+                            <td>Standalone EXE (no Python)</td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="yes">✅ Windows</td>
+                            <td class="no">❌ Brand-specific</td>
+                        </tr>
+                        <tr>
+                            <td>Free &amp; open source</td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="no">❌ Free or paid</td>
+                        </tr>
+                        <tr>
+                            <td>Instant TBW-based calculation</td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="no">❌ Raw data only</td>
+                            <td class="no">❌ Limited</td>
+                        </tr>
+                        <tr>
+                            <td>No install required (web)</td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="no">❌ Desktop app</td>
+                            <td class="no">❌ Desktop app</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FAQ Accordion -->
+        <section class="faq-section">
+            <div class="section-header">
+                <h2>Frequently Asked Questions</h2>
+                <p>Everything you need to know before using SSD Lifespan Analyzer.</p>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question">Is it safe to run? <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg></button>
+                    <div class="faq-answer"><p>Yes. The tool only reads SMART data from your drives — it never writes to them, deletes files, or changes settings. It runs entirely locally with no network calls.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Do I need administrator privileges? <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg></button>
+                    <div class="faq-answer"><p>For the web calculator, no. For the Python script on Windows, admin rights may be needed to read some SMART attributes via WMI. The included .bat launcher will prompt you if required.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Does it work with NVMe SSDs? <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg></button>
+                    <div class="faq-answer"><p>Yes. The tool supports both SATA and NVMe SSDs, reading the appropriate SMART attributes for each protocol via smartctl or WMI.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">What TBW value should I use? <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg></button>
+                    <div class="faq-answer"><p>Use the total bytes written (TBW) rating listed in your SSD's datasheet or product page. The web calculator includes a built-in database of 24 popular models with their TBW values.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Can I use it on Linux or macOS? <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg></button>
+                    <div class="faq-answer"><p>Yes. The Python script requires Python 3.7+ and smartmontools (smartctl) on Linux/macOS. On Windows it uses native WMI with no extra tools.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Is there a limit on how many drives I can check? <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg></button>
+                    <div class="faq-answer"><p>No. The tool scans all connected drives and reports on each one individually. Perfect for multi-drive systems or fleet audits.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <section class="cta-banner">
+            <h2>Ready to Check Your SSD?</h2>
+            <p>Download the free tool and get accurate lifespan estimates in seconds — no sign-up, no install hassle.</p>
+            <a href="download.html" class="btn">⬇ Download Now</a>
+        </section>
     </main>
     <footer>
         <div class="footer-links">
@@ -356,6 +527,18 @@
         if (e.key === 'Escape' && mobileNav.classList.contains('active')) {
             closeMobileNav();
         }
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.closest('.faq-item');
+            const wasActive = item.classList.contains('active');
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+            // Toggle clicked
+            if (!wasActive) item.classList.add('active');
+        });
     });
 </script>
 </body>
