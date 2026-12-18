@@ -51,7 +51,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body {
-            font-family: 'Inter', system-ui, sans-serif;
+           font-family: 'Inter', system-ui, sans-serif;
             background: var(--bg);
             color: var(--text);
             line-height: 1.6;
@@ -159,6 +159,7 @@
         footer a { color: var(--accent-light); text-decoration: none; }
         footer a:hover { text-decoration: underline; }
         .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+        .footer-copyright { margin-top: 16px; font-size: 0.8rem; opacity: 0.8; }
     </style>
 </head>
 <body>
@@ -282,12 +283,14 @@
     </main>
     <footer>
         <div class="footer-links">
+            <a href="index.html">Home</a> •
+            <a href="calculator.html">Calculator</a> •
+            <a href="guide.html">Guide</a> •
+            <a href="download.html">Download</a> •
             <a href="https://github.com/braysonimbambi455/ssd_lifespan_analyzer" target="_blank">GitHub</a>
-            <a href="calculator.html">Web Calculator</a>
-            <a href="guide.html">User Guide</a>
-            <a href="download.html">Download</a>
         </div>
         <p>SSD Lifespan Analyzer • MIT License • No data collected • Runs entirely on your computer</p>
+        <p class="footer-copyright">© 2026 SSD Lifespan Analyzer. All rights reserved. Developed by Foxwide Company Limited.</p>
     </footer>
 </div>
 
