@@ -121,6 +121,13 @@
         .guide-card code { background: var(--bg); color: var(--accent-light); padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.9em; border: 1px solid var(--border); }
         .guide-card pre { background: #0d1117; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.6; }
         .guide-card pre code { background: transparent; color: var(--text); padding: 0; }
+
+        .code-block .code-comment { color: #6a9955; }
+        .code-block .code-command { color: #c792ea; font-weight: 600; }
+        .code-block .code-path { color: #c3e88d; }
+        .code-block .code-flag { color: #ffb86c; }
+        .code-block .code-string { color: #f7768e; }
+
         .step-list { counter-reset: step; list-style: none; margin-left: 0; }
         .step-list li { position: relative; padding-left: 64px; margin: 24px 0; min-height: 48px; }
         .step-list li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0; width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent), #7c3aed); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 1.2rem; box-shadow: 0 4px 16px var(--accent-glow); }
@@ -338,21 +345,25 @@ Where:
 
         <article class="guide-card">
             <h2>Running Without Download (Git)</h2>
-            <pre><code>git clone https://github.com/braysonimbambi455/ssd_lifespan_analyzer.git
-cd ssd_lifespan_analyzer
-# Windows — Run as Administrator:
-install_and_run.bat
-# Linux/macOS:
-sudo python3 ssd_analyzer.py</code></pre>
+            <p style="color: var(--text-muted); margin-bottom: 16px;">Clone the repository and run directly — no package download needed.</p>
+            <pre class="code-block"><code><span class="code-comment"># Clone the repository</span>
+<span class="code-command">git clone</span> https://github.com/braysonimbambi455/ssd_lifespan_analyzer.git
+<span class="code-command">cd</span> <span class="code-path">ssd_lifespan_analyzer</span>
+
+<span class="code-comment"># Windows — Run as Administrator:</span>
+<span class="code-path">install_and_run.bat</span>
+
+<span class="code-comment"># Linux/macOS:</span>
+<span class="code-command">sudo</span> <span class="code-command">python3</span> <span class="code-path">ssd_analyzer.py</span></code></pre>
         </article>
 
         <article class="guide-card">
             <h2>Creating a Standalone EXE</h2>
-            <p>Build a single <code>.exe</code> that runs on any Windows PC without Python:</p>
-            <pre><code># Requires Python + PyInstaller
-pip install pyinstaller
-pyinstaller --onefile --name "SSD_Lifespan_Analyzer" --console ssd_analyzer.py</code></pre>
-            <p>Output: <code>dist/SSD_Lifespan_Analyzer.exe</code> — copy anywhere, run as Administrator.</p>
+            <p style="color: var(--text-muted); margin-bottom: 16px;">Build a single <code>.exe</code> that runs on any Windows PC without Python installed:</p>
+            <pre class="code-block"><code><span class="code-comment"># Requires Python + PyInstaller</span>
+<span class="code-command">pip install</span> pyinstaller
+<span class="code-command">pyinstaller</span> <span class="code-flag">--onefile</span> <span class="code-flag">--name</span> <span class="code-string">"SSD_Lifespan_Analyzer"</span> <span class="code-flag">--console</span> ssd_analyzer.py</code></pre>
+            <p style="margin-top: 16px;"><strong>Output:</strong> <code>dist/SSD_Lifespan_Analyzer.exe</code> — copy anywhere, run as Administrator.</p>
         </article>
 
         <div class="cta-section">
